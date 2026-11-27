@@ -163,7 +163,15 @@
         const l = document.getElementById(`${prefix}-${lbl}`);
         if (l) l.textContent = STATE[key].toFixed(2);
       });
-      el.addEventListener("change", onChange);
+      el.addEventListener("change", () => {
+        const hasW = (STATE.a_trab + STATE.a_tec + STATE.a_fis + STATE.a_econ_desp) > 0;
+        if (hasW && STATE.camada !== "delta_r" && STATE.camada !== "r_experimental") {
+          STATE.camada = "r_experimental";
+          const camSel = document.getElementById(`${prefix}-dpa-camada`);
+          if (camSel) camSel.value = "r_experimental";
+        }
+        onChange();
+      });
     };
     syncSlider("a-trab", "a_trab", "lbl-a-trab");
     syncSlider("a-tec", "a_tec", "lbl-a-tec");
