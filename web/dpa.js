@@ -182,6 +182,13 @@
             fis_mandioca_t_ha: 15.0, fis_leite_l_vaca: 3000.0,
           };
           STATE.k_fis = kDefaults[STATE.fis_id] || 3.0;
+          // Se o usuário trocou o descritor físico com a camada desligada e a_fis=0,
+          // ativa a visualização do descritor físico para resposta imediata no mapa.
+          if (STATE.camada === "desligado" && STATE.a_fis === 0) {
+            STATE.camada = "fisica";
+            const camSel = document.getElementById(`${prefix}-dpa-camada`);
+            if (camSel) camSel.value = "fisica";
+          }
         }
         onChange();
       });
@@ -408,7 +415,14 @@
         } else {
           const validDr = lote.municipios.filter((m) => m.avaliacao && m.avaliacao.delta_r !== null).map((m) => m.avaliacao.delta_r);
           const meanDr = validDr.length ? validDr.reduce((a, b) => a + b, 0) / validDr.length : 0;
-          html += `<p style="margin:6px 0;">Cobertura municipal: <strong>${validDr.length}/497</strong> com avaliação DPA completa · Média ΔR: <strong>${fmt(meanDr, 4)}</strong>. Selecione uma regionalização acima para Modos A e B.</p>`;
+          const fisCalc = lote.municipios.filter((m) => m.descritores?.fisica?.estado_validade === "calculavel").length;
+          const fisSup = lote.municipios.filter((m) => m.descritores?.fisica?.estado_validade === "suprimido").length;
+          const fisZero = lote.municipios.filter((m) => m.descritores?.fisica?.estado_validade === "denominador_zero").length;
+          const fisAus = lote.municipios.length - fisCalc - fisSup - fisZero;
+          html += `<p style="margin:6px 0;">
+            Cobertura EPS/DPA: <strong>${validDr.length}/497</strong> · Média ΔR: <strong>${fmt(meanDr, 4)}</strong><br/>
+            Descritor físico (<code>${STATE.fis_id}</code>): <strong>${fisCalc}</strong> calculáveis, <strong>${fisSup}</strong> suprimidos (X), <strong>${fisZero}</strong> denom. zero, <strong>${fisAus}</strong> ausentes.
+          </p>`;
         }
         out.innerHTML = html;
       } catch (e) {
