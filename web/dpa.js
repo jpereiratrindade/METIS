@@ -383,8 +383,11 @@
         ]);
         STATE.ultimo_lote = lote;
         STATE.ultimo_regional = reg;
+        STATE._byIbge = new Map((lote.municipios || []).map((m) => [m.codigo_ibge, m]));
         const ativos = [STATE.a_trab, STATE.a_tec, STATE.a_fis, STATE.a_econ_desp].filter((x) => x > 0).length;
         if (badge) badge.textContent = `${STATE.modelo} · ${STATE.ano} · ${ativos > 0 ? "DPA ativo" : "Pesos = 0 (referência)"}`;
+        if (typeof window.metisRenderMap === "function") window.metisRenderMap();
+        if (typeof window.metisRefreshDetail === "function") window.metisRefreshDetail();
 
         let html = `<div style="display:flex;flex-wrap:wrap;gap:14px;padding:8px 10px;background:#f1f5f9;border-radius:6px;margin-bottom:8px;">
           <span><strong>Municípios avaliados:</strong> ${lote.total_municipios}</span>
@@ -464,6 +467,53 @@
     if (selYear) selYear.addEventListener("change", refresh);
     refresh();
   }
+
+  window.METIS_DPA = {
+    getState: () => STATE,
+    hasActiveWeights: () => (STATE.a_trab + STATE.a_tec + STATE.a_fis + STATE.a_econ_desp) > 0,
+    isMapOverridden: () => STATE.camada !== "desligado" || (STATE.a_trab + STATE.a_tec + STATE.a_fis + STATE.a_econ_desp) > 0,
+    getEval: (code) => {
+      const m = STATE._byIbge?.get(code);
+      if (!m) return null;
+      const ev = Array.isArray(m.avaliacao) ? m.avaliacao[0] : m.avaliacao;
+      return { ...ev, descritores: m.descritores };
+    },
+    getMapValue: (code) => {
+      const m = STATE._byIbge?.get(code);
+      if (!m) return null;
+      const ev = Array.isArray(m.avaliacao) ? m.avaliacao[0] : m.avaliacao;
+      const cam = STATE.camada === "desligado" ? "r_experimental" : STATE.camada;
+      if (cam === "r_experimental") return ev?.r_experimental ?? null;
+      if (cam === "delta_r") return ev?.delta_r ?? null;
+      const slot = cam === "economica" ? "econ_despesa" : cam;
+      const d = m.descritores?.[slot];
+      return d && d.estado_validade === "calculavel" ? d.valor : null;
+    },
+    getLegendInfo: () => {
+      const cam = STATE.camada === "desligado" ? "r_experimental" : STATE.camada;
+      const labels = {
+        r_experimental: ["Resiliência Experimental (R*)", false, ""],
+        delta_r: ["Efeito Experimental ΔR (R* − R)", true, ""],
+        trabalho: ["Produtividade do Trabalho (V*/L)", false, "R$/pessoa"],
+        tecnologica: ["Prod. Tecnológica Proxy (V*/M)", false, "R$/trator"],
+        economica: ["Razão Econômica (V/G)", false, "razão"],
+        fisica: [`Produtividade Física (${STATE.fis_id.replace("fis_", "")})`, false, ""],
+      };
+      const [title, diverging, unit] = labels[cam] || ["DPA", false, ""];
+      const vals = [];
+      if (STATE._byIbge) {
+        for (const code of STATE._byIbge.keys()) {
+          const v = window.METIS_DPA.getMapValue(code);
+          if (v !== null && Number.isFinite(v)) vals.push(v);
+        }
+      }
+      vals.sort((a, b) => a - b);
+      const min = vals.length ? vals[Math.floor(vals.length * 0.02)] : 0;
+      const max = vals.length ? vals[Math.floor(vals.length * 0.98)] : 1;
+      const absMax = vals.length ? Math.max(Math.abs(min), Math.abs(max), 0.1) : 1;
+      return { cam, title, diverging, unit, min: diverging ? -absMax : min, max: diverging ? absMax : Math.max(max, min + 1e-6) };
+    },
+  };
 
   document.addEventListener("DOMContentLoaded", () => {
     if (document.querySelector(".cartography-card")) initMapa();

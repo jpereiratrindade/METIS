@@ -129,6 +129,9 @@ function getValue(d) {
     const item = Array.isArray(s) ? (s.find(x => x.janela === '7d') || s[0]) : s;
     return item ? item.nivel_maximo : null;
   }
+  if (layer === 'resiliencia' && window.METIS_DPA?.isMapOverridden()) {
+    return window.METIS_DPA.getMapValue(d.codigo_ibge);
+  }
   if (d.status !== 'experimental') return null;
   const col = fields[layer][0];
   const v = d[col];
@@ -165,6 +168,22 @@ function colorForValue(v) {
     if (v > 0.25) return '#eab308'; // Médio
     if (v > 0.12) return '#84cc16'; // Baixo
     return '#10b981';               // Muito baixo
+  }
+  if (layer === 'resiliencia' && window.METIS_DPA?.isMapOverridden()) {
+    const info = window.METIS_DPA.getLegendInfo();
+    if (info.diverging) {
+      const step = info.max / 3;
+      if (v > 2 * step) return '#065f46';
+      if (v > step) return '#10b981';
+      if (v > 0.05 * info.max) return '#34d399';
+      if (v >= -0.05 * info.max) return '#64748b';
+      if (v >= -step) return '#fb923c';
+      if (v >= -2 * step) return '#f97316';
+      return '#ef4444';
+    }
+    const t = Math.max(0, Math.min(1, (v - info.min) / (info.max - info.min)));
+    const idx = Math.min(palette.length - 1, Math.floor(t * palette.length));
+    return palette[idx];
   }
   const [_, min, max] = fields[layer];
   const t = Math.max(0, Math.min(1, (v - min) / (max - min)));
@@ -554,6 +573,40 @@ function renderMap() {
         <div class="legend-item"><span class="legend-dot active"></span><span>Selecionado</span></div>
         <div class="legend-item"><span class="legend-dot incomplete"></span><span>Incompleto</span></div>
       `;
+    } else if (layer === 'resiliencia' && window.METIS_DPA?.isMapOverridden()) {
+      const info = window.METIS_DPA.getLegendInfo();
+      if (info.diverging) {
+        legend.innerHTML = `
+          <div class="legend-item">
+            <strong>${info.title}:</strong>
+            <span style="color:#ef4444; font-weight:700;">${fmt(info.min, 2)}</span>
+            <div class="swatch-group">
+              <span class="swatch" style="background:#ef4444"></span>
+              <span class="swatch" style="background:#f97316"></span>
+              <span class="swatch" style="background:#fb923c"></span>
+              <span class="swatch" style="background:#64748b"></span>
+              <span class="swatch" style="background:#34d399"></span>
+              <span class="swatch" style="background:#10b981"></span>
+              <span class="swatch" style="background:#065f46"></span>
+            </div>
+            <span style="color:#10b981; font-weight:700;">+${fmt(info.max, 2)}</span>
+          </div>
+          <div class="legend-item"><span class="legend-dot active"></span><span>Selecionado</span></div>
+          <div class="legend-item"><span class="legend-dot incomplete"></span><span>Indisponível / Sigilo</span></div>
+        `;
+      } else {
+        const swatchesHtml = palette.map(c => `<span class="swatch" style="background:${c}"></span>`).join('');
+        legend.innerHTML = `
+          <div class="legend-item">
+            <strong>${info.title}${info.unit ? ' (' + info.unit + ')' : ''}:</strong>
+            <span style="opacity: 0.85;">${fmt(info.min, 1)}</span>
+            <div class="swatch-group">${swatchesHtml}</div>
+            <span style="opacity: 0.85;">${fmt(info.max, 1)}</span>
+          </div>
+          <div class="legend-item"><span class="legend-dot active"></span><span>Selecionado</span></div>
+          <div class="legend-item"><span class="legend-dot incomplete"></span><span>Indisponível / Sigilo</span></div>
+        `;
+      }
     } else {
       const [_, min, max, label] = fields[layer];
       const swatchesHtml = palette.map(c => `<span class="swatch" style="background:${c}"></span>`).join('');
@@ -740,9 +793,14 @@ function updateComponentDetail(code, targetBox = null) {
 
   const dm = activeRes?.densidade_monetaria_ha;
   const eVal = activeRes?.ecologica_multiplicador;
-  const pVal = activeRes?.produtiva;
+  let pVal = activeRes?.produtiva;
   const sVal = activeRes?.social;
-  const rVal = activeRes?.resiliencia;
+  let rVal = activeRes?.resiliencia;
+  const dpaEv = window.METIS_DPA?.hasActiveWeights() ? window.METIS_DPA.getEval(code) : null;
+  if (dpaEv && dpaEv.status_dpa === 'experimental_dpa' && dpaEv.r_experimental != null) {
+    rVal = dpaEv.r_experimental;
+    pVal = dpaEv.p_experimental;
+  }
 
   const area = raw?.area_estabelecimentos_ha;
   const vp = raw?.valor_producao_reais;
@@ -754,9 +812,13 @@ function updateComponentDetail(code, targetBox = null) {
 
   // Atualizar barras de resumo no painel superior
   if (rVal != null) {
-    if ($('detail-r')) $('detail-r').textContent = fmt(rVal, 2);
+    if ($('detail-r')) {
+      $('detail-r').textContent = (dpaEv && dpaEv.delta_r != null && dpaEv.status_dpa === 'experimental_dpa')
+        ? `${fmt(rVal, 2)} (R* · Δ ${dpaEv.delta_r >= 0 ? '+' : ''}${fmt(dpaEv.delta_r, 2)})`
+        : fmt(rVal, 2);
+    }
     if ($('detail-e')) $('detail-e').textContent = `${fmt(eVal, 2)} ${activeModel === 'EPS-EXP-002' ? 'pts' : '×'}`;
-    if ($('detail-p')) $('detail-p').textContent = `${fmt(pVal, 2)} ${activeModel === 'EPS-EXP-002' ? '/ 100' : '/ 50'}`;
+    if ($('detail-p')) $('detail-p').textContent = `${fmt(pVal, 2)} ${activeModel === 'EPS-EXP-002' ? '/ 100' : '/ 50'}${dpaEv && dpaEv.status_dpa === 'experimental_dpa' ? ' (P*)' : ''}`;
     if ($('detail-s')) $('detail-s').textContent = `${fmt(sVal, 2)} ${activeModel === 'EPS-EXP-002' ? '/ 100' : '/ 50'}`;
 
     if ($('bar-r')) $('bar-r').style.width = Math.min(100, (rVal / 100) * 100) + '%';
@@ -2107,6 +2169,9 @@ if (selTraj) {
     if (current) updateComponentDetail(current);
   });
 }
+
+window.metisRenderMap = renderMap;
+window.metisRefreshDetail = () => { if (current) updateComponentDetail(current); };
 
 // Executar carga inicial imediata dos dados oficiais
 autoLoadAll();
