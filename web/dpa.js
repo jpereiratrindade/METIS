@@ -124,23 +124,32 @@
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
-          <label style="font-size:0.74rem;color:#334155;">
+          <label style="font-size:0.74rem;color:#334155;" title="Peso a_trab na composição convexa P*. Quando 0, recupera o modelo original.">
             Peso Trabalho (a_trab): <strong id="${prefix}-lbl-a-trab">0.00</strong>
             <input type="range" id="${prefix}-a-trab" min="0" max="0.25" step="0.05" value="0" style="width:100%;">
           </label>
-          <label style="font-size:0.74rem;color:#334155;">
+          <label style="font-size:0.74rem;color:#334155;" title="Peso a_tec (proxy por trator V*/M).">
             Peso Tec. Proxy (a_tec): <strong id="${prefix}-lbl-a-tec">0.00</strong>
             <input type="range" id="${prefix}-a-tec" min="0" max="0.25" step="0.05" value="0" style="width:100%;">
           </label>
-          <label style="font-size:0.74rem;color:#334155;">
+          <label style="font-size:0.74rem;color:#334155;" title="Peso a_fis (rendimento físico Q_i/A_i ou Q_i/B_i da atividade selecionada).">
             Peso Física (a_fis): <strong id="${prefix}-lbl-a-fis">0.00</strong>
             <input type="range" id="${prefix}-a-fis" min="0" max="0.25" step="0.05" value="0" style="width:100%;">
           </label>
-          <label style="font-size:0.74rem;color:#334155;">
+          <label style="font-size:0.74rem;color:#334155;" title="Peso a_econ_desp (razão produção/despesas V/G, não representa lucro).">
             Peso Econ. V/G (a_econ): <strong id="${prefix}-lbl-a-econ">0.00</strong>
             <input type="range" id="${prefix}-a-econ" min="0" max="0.25" step="0.05" value="0" style="width:100%;">
           </label>
         </div>
+        <details style="margin-top:10px;padding:8px 10px;background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;font-size:0.74rem;color:#334155;">
+          <summary style="cursor:pointer;font-weight:700;color:#0f172a;">Como ler e operar o Laboratório DPA e as Regionalizações</summary>
+          <ul style="margin:6px 0 0 18px;padding:0;line-height:1.5;">
+            <li><strong>Pesos zerados (referência):</strong> com <code>a_i = 0.00</code>, <code>P* = P</code> e <code>R* = R</code> exatamente como nos modelos EPS originais.</li>
+            <li><strong>Ativação experimental:</strong> aumente qualquer peso <code>a_i</code> para recomputar <code>P*</code>, <code>R*</code> e <code>ΔR = R* − R</code> diretamente no núcleo C++26. O mapa e o Diagnóstico Territorial atualizam juntos.</li>
+            <li><strong>Estados dos dados:</strong> <em>ausente</em>, <em>suprimido (sigilo IBGE X)</em> e <em>denom. zero</em> nunca são convertidos em zero. Se um descritor ativo estiver indisponível no município, <code>R*</code> não é fabricado (<code>dpa_indisponivel</code>).</li>
+            <li><strong>Regionalizações (Modos A e B):</strong> <em>Modo A</em> resume a distribuição dos municípios da região (mediana, cobertura); <em>Modo B</em> agrega os totais primários (<code>D_reg = ∑X_m / ∑Y_m</code>). No <code>EPS-REF-001</code>, percentis municipais não são aplicados automaticamente à região.</li>
+          </ul>
+        </details>
       </div>
     `;
   }

@@ -28,6 +28,23 @@ Sob a diretriz **`METIS-OPEN-001`**, o MÉTIS consolida o **acesso público univ
 - `GET /api/public/noticias.json`: Notícias e comunicados do laboratório.
 - `GET /api/public/resumos.json`: Resumos em linguagem acessível para totens digitais e portais.
 - `GET /api/public/modelos.json`: Metadados, fórmulas e parâmetros dos 4 modelos.
+- `GET /api/v1/dpa/catalogo`: Catálogo extensível de descritores DPA, deflatores econômicos, regionalizações versionadas e cobertura 2006/2017.
+- `GET /api/v1/dpa/municipios`: Avaliação municipal DPA e operador experimental $R^*$ (calculados diretamente pelo núcleo C++26 `resiliencia-rs dpa-eval`).
+- `GET /api/v1/dpa/regionais`: Agregações regionais nos **Modos A** (distribuição municipal) e **B** (unidade regional por totais primários $\sum X_m/\sum Y_m$).
+- `GET /api/v1/dpa/municipios/{ibge}/dossie`: Dossiê DPA completo (2006/2017) e confrontação dos 4 modelos EPS.
+
+---
+
+## 🧪 Laboratório Experimental DPA & Regionalizações (`METIS-DIR-DPA-001`)
+
+Sem alterar os quatro modelos EPS originais, o MÉTIS incorpora quatro famílias de descritores de produtividade (IBGE/SIDRA 2006 e 2017) e regionalizações versionadas (Regiões Geográficas Imediatas/Intermediárias 2017 e Microrregiões/Mesorregiões 1990):
+
+- **Trabalho ($V^*/L$):** valor da produção por pessoa ocupada (proxy por contagem de pessoas).
+- **Tecnológica ($V^*/M$):** valor da produção por trator (proxy explícita; $K_s$ indisponível no Censo).
+- **Econômica ($V/G$ e $V^*/A$):** razão produção/despesas realizadas ($V/G$) e produtividade da terra ($V^*/A$, sinalizada quando houver dupla representação com $P$).
+- **Física ($Q_i/A_i$ ou $Q_i/B_i$):** rendimento físico por atividade (soja, milho, arroz, trigo, feijão preto, fumo, mandioca, leite de vaca).
+- **Operador experimental ($P^*_j$, $R^*_j$, $\Delta R_j$):** composição convexa $P^*_j = (1 - \sum a_i)P_j + s_j\sum a_i \frac{D_i}{D_i + k_i}$ com pesos inicialmente zerados ($a_i = 0 \implies R^*_j = R_j$ exato) e estados explícitos para ausência, sigilo (`X`) e denominador zero.
+- **Fonte computacional única:** todo cálculo DPA em REST, MCP (`dpa_catalog`, `dpa_evaluate`, `dpa_regional`) e Web UI é executado pelo binário C++26 (`build/resiliencia-rs dpa-eval`). Consulte [METIS-REL-DPA-001_v0.1.0.md](docs/METIS-REL-DPA-001_v0.1.0.md).
 
 ---
 

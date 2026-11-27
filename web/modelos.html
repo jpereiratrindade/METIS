@@ -637,11 +637,49 @@ aside .sister-principles-list{display:grid;gap:8px}
           </article>
         </div>
 
-        <!-- 4. CAMADA DE CONFRONTAÇÃO EMPÍRICA (METIS-DIR-EVID-001) -->
+        <!-- 4. EXTENSÃO EXPERIMENTAL DPA (METIS-DIR-DPA-001) -->
+        <div style="margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line);" id="extensao-dpa">
+          <h2 class="doc-section-title">
+            <span>🧪</span>
+            <span>4. Extensão Experimental DPA — Descritores de Produtividade (METIS-DIR-DPA-001)</span>
+          </h2>
+          <p class="doc-section-subtitle">
+            Sem alterar os quatro modelos EPS originais, o núcleo C++26 permite investigar quatro famílias de descritores de produtividade (IBGE/SIDRA 2006 e 2017) e incorporá-los opcionalmente em variantes experimentais $R^*_j$ com pesos inicialmente zerados.
+          </p>
+
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px 20px; margin-bottom: 18px;">
+            <table class="model-formula-table" style="width: 100%; font-size: 0.84rem;">
+              <tr>
+                <td>Famílias de Descritores</td>
+                <td>
+                  <strong>Trabalho ($V^*/L$):</strong> R$/pessoa ocupada (proxy por contagem de pessoas) ·
+                  <strong>Tecnológica ($V^*/M$):</strong> R$/trator (proxy explícita; $K_s$ indisponível) ·
+                  <strong>Econômica ($V/G$):</strong> razão produção/despesas (não lucro) ·
+                  <strong>Física ($Q_i/A_i$ ou $Q_i/B_i$):</strong> t/ha (soja, milho, arroz, trigo, feijão preto, fumo, mandioca) e litros/vaca (leite).
+                </td>
+              </tr>
+              <tr>
+                <td>Operador Convexo DPA</td>
+                <td>
+                  $z_i = \frac{D_i}{D_i + k_i}$, $\quad P^*_j = (1 - \sum a_i)\,P_j + s_j \sum a_i z_i$, $\quad R^*_j = F_j(E_j, P^*_j, S_j)$, $\quad \Delta R_j = R^*_j - R_j$<br>
+                  <span style="font-size: 0.78rem; color: #475569;">Escala $s_j = 100$ (<code>EPS-EXP-002</code>) ou $50$ (<code>EPS-REF-001</code>, <code>EPS-EXP-003</code>, <code>EPS-EXP-004</code>). Quando $a_i = 0$, $R^*_j = R_j$ exatamente.</span>
+                </td>
+              </tr>
+              <tr>
+                <td>Integridade &amp; Regionalização</td>
+                <td>
+                  Ausência e sigilo (<code>X</code>) nunca viram zero; pesos ativos sobre descritor indisponível retornam <code>dpa_indisponivel</code> sem renormalização silenciosa. Regionalizações distinguem <strong>Modo A</strong> (distribuição municipal) de <strong>Modo B</strong> (totais primários $D_{\text{reg}} = \sum X_m / \sum Y_m$). $\Delta R$ é um efeito contrafactual matemático, não validação empírica.
+                </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5. CAMADA DE CONFRONTAÇÃO EMPÍRICA (METIS-DIR-EVID-001) -->
         <div style="margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line);" id="evidencias-confronto">
           <h2 class="doc-section-title">
             <span>🔬</span>
-            <span>4. Camada de Confrontação Empírica: AdaptaBrasil (MCTI) e Avisos Meteorológicos (INMET)</span>
+            <span>5. Camada de Confrontação Empírica: AdaptaBrasil (MCTI) e Avisos Meteorológicos (INMET)</span>
           </h2>
           <p class="doc-section-subtitle">
             Diretriz <code>METIS-DIR-EVID-001</code>: O MÉTIS não adultera as equações matemáticas do indicador <em>R</em> com variáveis climáticas aditivas. Em vez disso, estabelece uma separação epistêmica estrita entre o estado intrínseco de sustentabilidade territorial e o teste de estresse empírico operado por evidências externas.

@@ -18,7 +18,11 @@ docs/
 ├── METIS-DIR-MULTI-002.md                  # [METIS-DIR-MULTI-002] Laboratório multimodelo, multitemporal e bancada triaxial
 ├── METIS-DIR-MUN-001.md                    # [METIS-DIR-MUN-001] Reorientação metodológica: invariância municipal e escala k
 ├── EXPLORACAO-TERRITORIAL_v0.1.1.md        # [METIS-SPEC-EXP-002 - v0.3.0] Especificação técnica cartográfica, multicamada e 7 áreas
-└── RESILIENCIA-SISTEMA-EXP-001_v0.1.0.md   # Prova conceitual de referência inicial (EPS-REF-001)
+├── RESILIENCIA-SISTEMA-EXP-001_v0.1.0.md   # Prova conceitual de referência inicial (EPS-REF-001)
+├── METIS-ESP-MOD-001_v0.3.2.tex            # Especificação matemática principal dos modelos EPS
+├── METIS-ESP-DPA-001_v0.1.0.tex            # Fundamentação científica dos descritores de produtividade (DPA)
+├── METIS-DIR-DPA-001_v0.1.0.md             # Instrução operacional para incorporação experimental DPA
+└── METIS-REL-DPA-001_v0.1.0.md             # Relatório técnico de implementação, cobertura e verificação DPA
 ```
 
 ---
@@ -56,6 +60,14 @@ docs/
   Detalhamento da interface em dois níveis: visão cartográfica dinâmica com 7 camadas temáticas (incluindo Alertas INMET com seleção e isolamento individual de avisos, e Risco AdaptaBrasil) e ambiente analítico municipal estruturado em 7 áreas especializadas (Resultados, Trajetória Decenal, Evidências Climáticas, Confronto Multimodelo, Insumos Censitários, Parâmetros Experimentais e Hipótese Relacional).
 - **[RESILIENCIA-SISTEMA-EXP-001_v0.1.0.md](RESILIENCIA-SISTEMA-EXP-001_v0.1.0.md) (`RESILIENCIA-SISTEMA-EXP-001` - v0.1.0):**  
   Registro histórico da primeira prova de cálculo executável e da formulação original $R = E(P+S)$.
+
+### 7. Descritores de Produtividade (DPA) e Regionalizações Versionadas
+- **[METIS-DIR-DPA-001_v0.1.0.md](METIS-DIR-DPA-001_v0.1.0.md) (`METIS-DIR-DPA-001` - v0.1.0):**  
+  Instrução operacional para ampliar o MÉTIS (sem substituir os 4 modelos EPS) com quatro famílias de descritores de produtividade (trabalho, tecnológica, econômica e física), operador experimental convexo $P^*_j$, regionalizações versionadas (Modos A e B) e paridade entre interface, REST, MCP e núcleo C++26.
+- **[METIS-REL-DPA-001_v0.1.0.md](METIS-REL-DPA-001_v0.1.0.md) (`METIS-REL-DPA-001` - v0.1.0):**  
+  Relatório técnico da implementação: migração `009`, ETL SIDRA 2006/2017 com deflator IPCA (`1,880063`), cobertura dos 497 municípios e validação cruzada C++26 × fixture Python (`METIS-EXP-DPA-001_v0.1.0`).
+- **[METIS-ESP-MOD-001_v0.3.2.tex](METIS-ESP-MOD-001_v0.3.2.tex)** e **[METIS-ESP-DPA-001_v0.1.0.tex](METIS-ESP-DPA-001_v0.1.0.tex):**  
+  Especificações matemáticas de referência em LaTeX.
 
 ---
 

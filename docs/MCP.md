@@ -53,6 +53,9 @@ Ferramentas somente leitura (`readOnlyHint: true`, sempre disponíveis):
 | `scientific_catalog` | Catálogo público (`modelos.json`, `achados.json`, `resumos.json`, `noticias.json`). |
 | `proposals` | Lista propostas candidatas registradas via MCP em `propostas_investigacao_mcp`. |
 | `verify` | Integridade técnica (497 municípios, geometrias PostGIS, execuções imutáveis e migrações). |
+| `dpa_catalog` | Lista catálogo extensível de descritores DPA, deflatores econômicos, regionalizações versionadas e cobertura 2006/2017. |
+| `dpa_evaluate` | Avalia descritores DPA e operador experimental $R^*$ (via núcleo C++26) para um município ou RS (497 municípios). |
+| `dpa_regional` | Calcula agregações regionais DPA nos Modos A (distribuição municipal) e B (unidade regional por totais primários $\sum X_m/\sum Y_m$). |
 
 Com `--allow-writes` / `METIS_MCP_ALLOW_WRITES=1`:
 
