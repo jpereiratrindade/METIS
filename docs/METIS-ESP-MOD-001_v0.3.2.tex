@@ -1,0 +1,1153 @@
+\documentclass[11pt,a4paper,oneside]{article}
+\usepackage[brazil]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,tabularx,multirow}
+\usepackage{seqsplit,xurl}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{siunitx}
+\usepackage{needspace}
+\geometry{margin=2.45cm,headheight=14pt}
+\definecolor{azul}{HTML}{173D59}
+\definecolor{cinza}{HTML}{4C5962}
+\definecolor{azulclaro}{HTML}{E9EFF3}
+\hypersetup{colorlinks=true,linkcolor=azul,urlcolor=azul,citecolor=azul,pdftitle={MÉTIS - especificação de modelos paramétricos de R},pdfauthor={MÉTIS - documento técnico em revisão}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\hashid}[1]{{\ttfamily\footnotesize\seqsplit{#1}}}
+\newcommand{\Rmod}{\mathcal{R}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\ind}{\mathbb{I}}
+\DeclareMathOperator{\lnp}{log1p}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{nosep,topsep=3pt,leftmargin=1.4em}
+\setlist[enumerate]{nosep,topsep=3pt,leftmargin=1.8em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{cinza} MÉTIS \textbar\ Especificação matemática}
+\fancyhead[R]{\small\color{cinza} METIS-ESP-MOD-001}
+\fancyfoot[L]{\small\color{cinza} v0.3.2 \textbar\ 23/11/2026 \textbar\ Minuta}
+\fancyfoot[R]{\small\color{cinza}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\lstdefinestyle{metis}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{azulclaro},
+  frame=single,
+  framesep=5pt,
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{cinza},
+  xleftmargin=15pt,
+  tabsize=2,
+  columns=fullflexible,
+  showstringspaces=false
+}
+\lstset{style=metis}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\begin{document}
+
+\begin{titlepage}
+\color{azul}
+\vspace*{2.0cm}
+{\large MÉTIS \par}
+\vspace{0.5cm}
+\rule{\textwidth}{1.4pt}
+\vspace{0.8cm}
+{\Huge\bfseries Modelos paramétricos\\[0.22cm]
+do indicador R\par}
+\vspace{0.50cm}
+{\Large Equações exibidas, dados de entrada e execução computacional\par}
+\vspace{0.35cm}
+{\normalsize Dados, fórmulas, parâmetros e reprodução computacional\par}
+\vspace{1cm}
+\rule{\textwidth}{0.4pt}
+\vspace{1.25cm}
+\color{black}
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}X@{}}
+\textbf{Identificador} & METIS-ESP-MOD-001\\
+\textbf{Edição} & v0.3.2 \textemdash{} minuta não homologada\\
+\textbf{Data} & 23 de novembro de 2026\\
+\textbf{Objeto} & Quatro formulações experimentais de R: REF-001; EXP-002/003/004\\
+\textbf{Referência de código} & \code{jpereiratrindade/METIS}\\
+\textbf{Commit examinado} & \code{31d194a759debf2b6eeb24db7fa9223baef2c65f}\\
+\textbf{Natureza} & Especificação descritiva da implementação e suas invariantes\\
+\textbf{Estado da evidência} & Código e dados consultados; sem auditoria das fontes primárias
+\end{tabularx}
+\vfill
+{\large Documento técnico-científico para consolidação e reprodução independente\par}
+{\small Todas as equações identificadas como ``implementadas'' representam o comportamento do código no commit referido. Propriedades matemáticas e testes analíticos são deduções ou verificações independentes. Requisitos futuros são explicitamente separados.\par}
+\end{titlepage}
+
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+
+\section{Objeto, versão e convenções}
+O presente documento consolida as escolhas matemáticas de quatro modelos paramétricos atualmente materializados no MÉTIS. Seu objeto imediato é o \textbf{indicador calculado $\widehat R$}, obtido de operacionalizações das dimensões Ecológica (E), Produtiva (P) e Social (S), com dados, funções e parâmetros identificáveis. A \textbf{resiliência como quarta dimensão emergente} permanece uma proposição científica distinta, cuja ocorrência, identificação e escala não foram estabelecidas pelas quatro formulações. Os dados agroterritoriais municipais constituem o recorte empírico desta versão, sem restringir a identidade ou o alcance do MÉTIS. Nenhuma equação ou saída numérica desta especificação constitui, isoladamente, evidência da existência de resiliência emergente.
+
+\textbf{Escopo editorial da v0.3.2:} apresenta, para os quatro modelos, a correspondência explícita entre a equação abreviada exibida em \code{web/app.js} e \code{web/dashboard.js}, a definição operacional dos componentes, a equação totalmente substituída e a rotina \code{pontuar} do núcleo C++. Essa revisão documental \emph{não altera algoritmos, parâmetros nem resultados calculados}. A referência de código permanece o commit indicado na folha de rosto.
+
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}X@{}}
+\toprule
+\textbf{Plano} & \textbf{Critério de referência}\\
+\midrule
+Código executável & \code{include/resiliencia/model.hpp} e \code{src/model.cpp}\\
+Entrada e exportação nativas & \code{src/main.cpp}; CSV de entrada e saída; manifesto JSON\\
+Interface cartográfica & \code{web/app.js}\\
+Dashboard analítico & \code{web/dashboard.js}\\
+Fontes de entrada & \nolinkurl{scripts/carregar_dados_ibge.py} (2017);\newline \nolinkurl{scripts/carregar_dados_ibge_2006.py} (2006)\\
+Testes existentes & \code{tests/test_model.cpp}\\
+Documentos de direção & \code{METIS-DIR-MUN-001}; \code{METIS-DIR-MULTI-002}\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Convenção de estatutos:} \emph{implementado} = definido no código consultado; \emph{verificado} = reexecutado/recalculado nesta revisão; \emph{condição científica} = premissa ou exigência de interpretação ainda dependente de confronto externo.
+
+\subsection{Distinção entre indicador paramétrico e resiliência emergente}
+A proposição científica de longo alcance considera \textbf{três dimensões constitutivas} e a possível \textbf{emergência de uma quarta dimensão}. Trata-se de uma questão a investigar, sem atribuir equivalência de escala, comensurabilidade ou ocorrência demonstrada:
+\begin{equation}
+\underbrace{(\mathsf{E},\mathsf{P},\mathsf{S})}_{\substack{\text{dimensões constitutivas}\\\text{ecológica, produtiva e social}}}
+\xrightarrow[\text{relações, trajetórias e perturbações}]{\text{hipótese de emergência}}
+\underbrace{\mathsf{R}}_{\text{quarta dimensão: resiliência}}
+\label{eq:dimensoes}
+\end{equation}
+A expressão \eqref{eq:dimensoes} registra uma \emph{proposição conceitual postergada para investigação empírica futura}; não especifica uma lei empírica da emergência. As grandezas presentes no software são operacionalizações limitadas das dimensões, baseadas em variáveis observáveis e em escolhas de parametrização:
+\begin{align}
+E^{(j)}_{m,t}&=g_{E,j}(\mathbf{x}_{m,t};\theta_j),\\
+P^{(j)}_{m,t}&=g_{P,j}(\mathbf{x}_{m,t};\theta_j),\\
+S^{(j)}_{m,t}&=g_{S,j}(\mathbf{x}_{m,t};\theta_j),\\
+\widehat R^{(j)}_{m,t}&=f_j\!\left(E^{(j)}_{m,t},P^{(j)}_{m,t},S^{(j)}_{m,t};\theta_j\right),
+\qquad j\in\{\mathrm{REF,ADD,INT,AUT}\}.
+\label{eq:operator_model}
+\end{align}
+A dimensão conceitual $\mathsf R$ não se confunde com o valor numérico $\widehat R^{(j)}$. O campo computacional denominado \code{resiliencia} armazena este último. \textbf{$\widehat R$ é um indicador paramétrico, não uma propriedade emergente observada.} R não é uma quarta variável independente nas entradas censitárias. O emprego da mesma letra conserva a ligação histórica entre os modelos e a pergunta científica, mas não autoriza equivalência entre cálculo e manifestação empírica.
+
+Os identificadores \code{EPS-REF-001}, \code{EPS-EXP-002}, \code{EPS-EXP-003} e \code{EPS-EXP-004} permanecem inalterados por serem as chaves efetivas do código e dos resultados versionados. \textbf{A sigla EPS, presente nesses identificadores, não denomina nem esgota a proposta científica do MÉTIS.}
+
+\subsection{Abordagens matemáticas do indicador paramétrico R}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}X@{}}
+\toprule
+\textbf{Abordagem} & \textbf{Operador matemático usado para calcular $\widehat R$}\\\midrule
+Referência histórica & Agregação multiplicativa $E(P+S)$; acoplamento de E com P e S e transformação produtiva por percentis.\\
+Aditiva ponderada & Composição $w_eE+w_pP+w_sS$; \textbf{sem termos explícitos de interação} entre componentes.\\
+Interativa não linear & Agregação $E(P+S)$ mais termo bilinear $\lambda PS/50$.\\
+Autônoma municipal & Agregação $E(P+S)$ com transformação produtiva racional dependente de $k$.\\
+\bottomrule
+\end{tabularx}
+
+O modelo aditivo é uma formulação alternativa sem acoplamentos matemáticos cruzados; não se deve apresentá-lo como demonstração algébrica de emergência relacional. Nos demais modelos, \emph{interação na equação} também não constitui evidência empírica suficiente de resiliência emergente. As quatro formulações representam alternativas para \emph{construir e confrontar indicadores paramétricos de R}, não quatro definições ontológicas de resiliência.
+
+\subsection{Prioridade vigente: base paramétrica reproduzível}
+A etapa vigente do MÉTIS consiste em estabilizar uma base de trabalho rastreável para $\widehat R$: dados de origem, categorias censitárias, unidades, recorte espacial e temporal, transformações, código, parâmetros, domínio de validade, resultados e política de versões. A robustez pretendida é \emph{computacional e documental}; a auditoria das fontes primárias e a validade científica dos modelos permanecem tarefas independentes.
+
+Nesta etapa, \textbf{não se atribui aos valores de $\widehat R$ evidência sobre ocorrência de resiliência emergente}. Identificação de perturbação, impacto, função mantida, redes de interação, comportamento coletivo, janela temporal e escala de emergência são objetos de uma etapa científica posterior. O registro \code{METIS-ACH-20261123-001} documenta a decisão sem alterar fórmulas, parâmetros, identificadores ou dados anteriores.
+
+\subsection{Notação}
+Seja $m$ um município e $t\in\{2006,2017\}$ um período censitário. A observação local bruta é
+\begin{equation}
+\mathbf{x}_{m,t}=(A_{m,t},N_{m,t},F_{m,t},V_{m,t},T_{m,t},O_{m,t},C_{m,t}).
+\label{eq:raw}
+\end{equation}
+\begin{longtable}{@{}p{0.12\textwidth}p{0.55\textwidth}p{0.19\textwidth}@{}}
+\toprule
+\textbf{Símbolo} & \textbf{Campo no CSV / definição} & \textbf{Unidade}\\
+\midrule\endfirsthead
+\toprule\textbf{Símbolo}&\textbf{Campo no CSV / definição}&\textbf{Unidade}\\\midrule\endhead
+$A$ & \code{area_estabelecimentos_ha}; área dos estabelecimentos & ha\\
+$N$ & \code{pastagem_natural_ha}; pastagens naturais & ha\\
+$F$ & \code{mata_natural_ha}; matas/florestas naturais consolidadas & ha\\
+$V$ & \code{valor_producao_reais}; valor da produção & R\$ correntes do ano\\
+$T$ & \code{estabelecimentos_total}; total de estabelecimentos & contagem\\
+$O$ & \code{estabelecimentos_orientacao_tecnica} & contagem\\
+$C$ & \code{estabelecimentos_associados} & contagem\\
+$d$ & densidade monetária da produção, $V/A$ & R\$/ha\\
+$e$ & fração censitária de pastagens e matas naturais & adimensional\\
+$b$ & soma de duas proporções institucionais, $(O+C)/T$ & adimensional\\
+$E,P,S$ & componentes transformadas conforme modelo & escala do modelo\\
+$R$ & saída numérica modelada da quarta dimensão; distinta da resiliência empiricamente observada & escala específica do modelo\\
+\bottomrule
+\end{longtable}
+A letra $N$ representa \emph{pastagem natural}, não total de estabelecimentos; este último é $T$. A letra $F$ representa matas e florestas naturais.
+
+\section{Proveniência, rastreabilidade e contrato da entrada censitária}
+\subsection{Fontes e operações do ETL}
+\begin{longtable}{@{}p{0.08\textwidth}p{0.16\textwidth}p{0.21\textwidth}p{0.45\textwidth}@{}}
+\toprule
+\textbf{Ano}&\textbf{Tabela SIDRA}&\textbf{Variável}&\textbf{Operação registrada no ETL}\\\midrule\endfirsthead
+\toprule\textbf{Ano}&\textbf{Tabela}&\textbf{Variável}&\textbf{Operação}\\\midrule\endhead
+2017&6881&184&$A$: total; $N$: pastagem natural; $F=F_{\rm APP/RL}+F_{\rm outra}$\\
+2017&6898&1999&$V=1000\,V_{\rm mil\ reais}$\\
+2017&6780&183&$T$: total; $O$: recebe orientação técnica\\
+2017&6773&183&$C$: estabelecimentos com produtor associado\\
+2006&1011&184&$A$, $N$, $F=F_{\rm APP/RL}+F_{\rm outra}$\\
+2006&836&1999&$V=1000\,V_{\rm mil\ reais}$\\
+2006&1016&183&$T$, $O$, $C$ a partir de cruzamentos de categorias\\
+\bottomrule
+\end{longtable}
+\textbf{Códigos das categorias no ETL de 2017:}
+\code{110087} (total da área), \code{113472} (pastagem natural), \code{40679} (matas APP/RL), \code{40680} (outras matas); orientação \code{113111}; associação \code{114543}. Em 2006, as duas categorias de matas são \code{113473} e \code{113474}; demais regras constam dos scripts de aquisição versionados.
+
+\textbf{Semântica de valores do ETL:}
+\begin{align}
+\{\text{vazio, NA, .., ..., X}\}&\mapsto\mathrm{NULL},\\
+\{\texttt{-}\}&\mapsto 0\quad\text{nos dois scripts de aquisição},\\
+F&=F_{\mathrm{APP/RL}}+F_{\mathrm{outra}}.\\
+\multicolumn{2}{l}{\text{Componente ausente tratado como zero na soma parcial.}}
+\end{align}
+Nos dois scripts, $F$ torna-se ausente apenas quando ambas as categorias estão ausentes. Esta convenção é \emph{fato da implementação}, não uma homologação independente da interpretação de supressão estatística do SIDRA.
+
+\subsection{Cadeia de proveniência: do dado observado à representação numérica de R}
+A cadeia de dados implementada e consultada no repositório é:
+\begin{equation}
+\begin{gathered}
+\underbrace{\text{IBGE/SIDRA}}_{\text{fonte}} \xrightarrow{\text{API v3}} \underbrace{\text{JSON}}_{\text{intercâmbio}}
+\xrightarrow{\text{ETL Python}}\underbrace{\mathbf x_{m,t}}_{\text{CSV municipal}} \
+\xrightarrow{\text{C++26 ou JavaScript}}
+\underbrace{(d,e,b,E,P,S,\widehat R)}_{\text{representação numérica}}.
+\end{gathered}
+\label{eq:lineage}
+\end{equation}
+No recorte auditado, o documento confirma a existência dos \emph{CSV de entrada, scripts de aquisição, fórmulas e resultados gerados}. A prova de captura original (corpo JSON completo de cada requisição, cabeçalhos HTTP, carimbo de coleta, algoritmo de reconciliação contra a fonte e SHA-256 da resposta bruta) \textbf{não está consolidada neste dossiê}; a árvore do GitHub contém \code{data/raw} com insumos geográficos, mas não apresenta, no diretório de dados censitários, os sete payloads JSON brutos correspondentes às consultas de 2006 e 2017. A existência de um CSV nomeado \code{homologado} não demonstra, por si, auditoria independente de metadados ou de cada valor da consulta oficial.
+
+\subsection{Endereços exatos de aquisição registrados no código}
+As consultas usam o domínio oficial \url{https://servicodados.ibge.gov.br}, a API de Agregados, versão 3, e localidade municipal \code{N6[N3[43]]}, isto é, municípios da unidade da federação 43 (Rio Grande do Sul). As requisições abaixo reproduzem \emph{literalmente} o esquema das URLs construídas pelos scripts do repositório na revisão do commit de referência; não se afirma que os serviços foram reconsultados ou que o conteúdo retornado hoje seja byte a byte idêntico ao da aquisição histórica.
+
+\subsubsection*{Censo Agropecuário 2017: consultas completas}
+\begin{lstlisting}
+# Uso das terras: tabela 6881, variavel 184 (hectares)
+https://servicodados.ibge.gov.br/api/v3/agregados/6881/periodos/2017/variaveis/184?localidades=N6[N3[43]]&classificacao=222[110087,113472,40679,40680]|829[46302]|218[46502]|12517[113601]|12567[41151]
+
+# Valor da producao: tabela 6898, variavel 1999 (mil R$)
+https://servicodados.ibge.gov.br/api/v3/agregados/6898/periodos/2017/variaveis/1999?localidades=N6[N3[43]]&classificacao=12547[114017]|12894[46569]|220[110085]|829[46302]
+
+# Estabelecimentos e orientacao: tabela 6780, variavel 183
+https://servicodados.ibge.gov.br/api/v3/agregados/6780/periodos/2017/variaveis/183?localidades=N6[N3[43]]&classificacao=12567[41151,113111]|829[46302]|12517[113601]|220[110085]
+
+# Associacao/cooperacao: tabela 6773, variavel 183
+https://servicodados.ibge.gov.br/api/v3/agregados/6773/periodos/2017/variaveis/183?localidades=N6[N3[43]]&classificacao=12598[114543]|829[46302]|12559[41148]|12553[46523]|834[46527]|835[46528]
+\end{lstlisting}
+\subsubsection*{Censo Agropecuário 2006: consultas completas}
+\begin{lstlisting}
+# Uso das terras: tabela 1011, variavel 184 (hectares)
+https://servicodados.ibge.gov.br/api/v3/agregados/1011/periodos/2006/variaveis/184?localidades=N6[N3[43]]&classificacao=222[110087,113472,113473,113474]|12440[0]
+
+# Valor da producao: tabela 836, variavel 1999 (mil R$)
+https://servicodados.ibge.gov.br/api/v3/agregados/836/periodos/2006/variaveis/1999?localidades=N6[N3[43]]&classificacao=12547[114017]|218[0]|12894[0]|12517[113601]|220[0]
+
+# Estabelecimentos, orientacao e associacao: tabela 1016, variavel 183
+https://servicodados.ibge.gov.br/api/v3/agregados/1016/periodos/2006/variaveis/183?localidades=N6[N3[43]]&classificacao=12559[0]|12557[0]|12553[0]|12598[0,114543]|12548[0]|12567[0,113111]
+\end{lstlisting}
+O padrão da consulta utiliza categorias específicas e filtros de classificação adicionais. Para rastreabilidade científica completa, a versão da hierarquia dessas classificações deverá ser preservada com os metadados da extração, e não inferida de uma legenda resumida do script.
+
+\subsection{Matriz completa dos insumos, localizações e transformações}
+\small
+\begin{longtable}{@{}p{0.08\textwidth}p{0.16\textwidth}p{0.18\textwidth}p{0.19\textwidth}p{0.28\textwidth}@{}}
+\toprule
+\textbf{Insumo} & \textbf{Origem 2017} & \textbf{Origem 2006} & \textbf{ETL} & \textbf{Uso no modelo}\\
+\midrule\endfirsthead
+\toprule\textbf{Insumo}&\textbf{2017}&\textbf{2006}&\textbf{ETL}&\textbf{Fórmula}\\
+\midrule\endhead
+$A$ & SIDRA 6881, variável 184, uso total 110087 & SIDRA 1011, variável 184, total 110087 & Área registrada (ha); sem conversão de área. & $d=V/A$ e $e=(N+F)/A$; os quatro modelos.\\
+$N$ & SIDRA 6881, variável 184, pastagens naturais 113472 & SIDRA 1011, variável 184, 113472 & Área em ha, categoria especificada na consulta. & Numerador de $e$; os quatro modelos.\\
+$F$ & SIDRA 6881, variável 184, categorias 40679 e 40680 & SIDRA 1011, variável 184, categorias 113473 e 113474 & Soma das duas categorias no ETL; se só uma está presente, a soma usa a disponível. & Numerador de $e$; os quatro modelos.\\
+$V$ & SIDRA 6898, variável 1999 & SIDRA 836, variável 1999 & Valor monetário publicado em mil reais multiplicado por $1000$. & $d=V/A$; entrada em P em os quatro modelos.\\
+$T$ & SIDRA 6780, variável 183, categoria 41151 & SIDRA 1016, variável 183, categorias de total em 12598/12567 iguais a 0 & Total de estabelecimentos, contagem. & Denominador de $O/T$ e $C/T$; os quatro modelos.\\
+$O$ & SIDRA 6780, variável 183, orientação 113111 & SIDRA 1016, variável 183, orientação 113111, associação total & Contagem dos estabelecimentos que recebem orientação técnica. & Numerador de $b$; os quatro modelos.\\
+$C$ & SIDRA 6773, variável 183, associação 114543 & SIDRA 1016, variável 183, associação 114543, orientação total & Contagem associada a cooperativa/entidade segundo a classificação da fonte. & Numerador de $b$; os quatro modelos.\\
+\bottomrule
+\end{longtable}
+\normalsize
+\textbf{Observação de metadados:} o arquivo de ETL de 2017 chama a categoria \code{40680} de ``outras matas naturais''. A validação dos nomes e da exclusividade das categorias \code{40679}/\code{40680} depende da hierarquia oficial do SIDRA; a documentação não deve pressupor que a soma seja não sobreposta antes da verificação. O mesmo cuidado vale para 2006 e para o uso de universos censitários equivalentes entre $T$, $O$ e $C$.
+
+\subsection{Correspondência: observação, transformação e cada modelo}
+\begin{align}
+\{A,N,F\}&\longrightarrow e\longrightarrow\begin{cases} E=0.5+e,&\mathrm{REF,INT,AUT},\\E_{100}=100e,&\mathrm{ADD};\end{cases}\\
+\{V,A\}&\longrightarrow d\longrightarrow\begin{cases}
+P=50\,g_{\rm ref}(d;q_{10},q_{90}),&\mathrm{REF},\\
+P_{100}=100d/(d+k),&\mathrm{ADD},\\
+P_{50}=50d/(d+k),&\mathrm{INT,AUT};
+\end{cases}\\
+\{T,O,C\}&\longrightarrow b\longrightarrow\begin{cases}S=25b,&\mathrm{REF,INT,AUT},\\S_{100}=50b,&\mathrm{ADD}.
+\end{cases}
+\end{align}
+As quatro saídas $R$ usam \emph{somente} as sete variáveis de entrada listadas e os respectivos parâmetros de modelo. Nome de município, geocódigo e ano são chaves de identificação e contexto, não parcelas da equação.
+
+\subsection{Fontes associadas ao MÉTIS que não alimentam as quatro equações de R}
+\begin{longtable}{@{}p{0.22\textwidth}p{0.38\textwidth}p{0.31\textwidth}@{}}
+\toprule
+\textbf{Camada} & \textbf{Origem/insumo} & \textbf{Papel no cálculo de R}\\
+\midrule\endfirsthead
+\toprule\textbf{Camada}&\textbf{Origem/insumo}&\textbf{Papel}\\
+\midrule\endhead
+Geografia & Malha municipal do IBGE, arquivo \nolinkurl{data/gerados/municipios_rs_2022.geojson}, SRID 4326 conforme documentação & Localização, seleção e interseção espacial; \textbf{não} é denominador $A$ do modelo.\\
+AdaptaBrasil/MCTI & Catálogo e indicadores municipais de risco, exposição, vulnerabilidade, cenários e capacidade adaptativa & Evidência externa/condição antecedente; \textbf{não} entra diretamente nas quatro funções $R$.\\
+INMET & Avisos meteorológicos, localização, tipo, severidade e janelas de validade & Detecção/registro de avisos e abertura de investigação; \textbf{não} altera automaticamente $E,P,S,R$.\\
+SIMAGRO & Integração de alertas e informações externas documentada em conectores posteriores & Camada operacional independente; \textbf{não} integra as quatro formulações examinadas.\\
+MapBiomas & Fonte discutida para trajetórias de uso da terra; sem variável de entrada no \code{RawMunicipio} atual & \textbf{Não} aparece na função \code{pontuar} do C++ consultado.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Proveniência dos arquivos utilizados na reprodução}
+\begin{longtable}{@{}p{0.54\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{Artefato} & \textbf{Identificador Git (blob)}\\
+\midrule\endfirsthead
+\toprule \textbf{Artefato} & \textbf{Blob Git}\\
+\midrule\endhead
+\nolinkurl{data/gerados/municipios_rs_2017_homologado.csv} & \hashid{3e1506791d04c1c12cfea7fbcb32c02d992fc8c6}\\
+\nolinkurl{data/gerados/municipios_rs_2006_homologado.csv} & \hashid{473ec8e9d04eac972859c0e722dd707438381e78}\\
+\nolinkurl{src/model.cpp} & \hashid{91aa5015cacf1e22c5f01ed31cab62a13bdbeb4e}\\
+\nolinkurl{web/app.js} & \hashid{3fd6b99d22b63f5546790a267af6ff28c2c564e2}\\
+\nolinkurl{web/dashboard.js} & \hashid{00d31f2fc2ee248005587f95fb9021977fe331de}\\
+\bottomrule
+\end{longtable}
+Estes identificadores fixam os bytes do arquivo no Git. Não atestam que os valores foram extraídos corretamente do IBGE nem substituem hash de resposta HTTP original.
+
+\subsection{Procedimento de auditoria primária ainda necessário}
+A documentação de dados poderá ser homologada no nível de fonte primária após o arquivamento, por consulta, dos seguintes elementos: (i) URL integral e parâmetros percentualmente codificados; (ii) data/hora e cabeçalhos de resposta; (iii) JSON bruto imutável com SHA-256; (iv) metadados oficiais de tabela, variável e classificação; (v) script e commit do ETL; (vi) reconciliação de registros por geocódigo e ano; (vii) regras de supressão e ausência; (viii) comparabilidade categorial entre 2006 e 2017; (ix) SHA-256 do CSV final; (x) trilha de execução até a pontuação $R$. Estes itens são requisitos de auditoria, \textbf{não prova de que já estejam cumpridos}.
+
+\subsection{Universo territorial e referências temporais}
+\begin{itemize}
+\item Cobertura: 497 geocódigos municipais do Rio Grande do Sul; no arquivo de 2006 utiliza-se a lista de códigos preparada a partir de 2017.
+\item Identificação: string de sete dígitos, iniciada por \code{43}; nomes são metadados, não chave.
+\item Universo: estabelecimentos agropecuários; $A$ \emph{não} é a área territorial total do município.
+\item $V_{2006}$ e $V_{2017}$ estão em reais nominais de anos diferentes; nenhum deflator integra as fórmulas executadas. Além disso, conforme documentação metodológica do IBGE, 2006 utiliza ano civil de referência, enquanto 2017 se refere ao ano-safra de 1º de outubro de 2016 a 30 de setembro de 2017; não se pressupõe comparabilidade direta entre períodos.
+\item A harmonização longitudinal das classificações, limites municipais e universos censitários permanece condição científica externa à reprodução aritmética.
+\end{itemize}
+
+\subsection{Domínio do cálculo e validação}
+No núcleo C++26, as entradas necessárias devem satisfazer
+\begin{equation}
+A>0,\quad T>0,\quad N,F,V,O,C\geq0,\quad
+N+F\le A+10^{-7},\quad O\le T,\quad C\le T,
+\label{eq:domain}
+\end{equation}
+com todos os valores presentes e finitos. O limite $10^{-7}$ possui a unidade numérica de ha no teste de $N+F$. Não existe verificação de integridade para a soma $O+C\le T$, pois um estabelecimento pode participar das duas categorias; são marginais potencialmente sobrepostas.
+
+O comportamento implementado é
+\begin{equation}
+\operatorname{status}(\mathbf{x})=
+\begin{cases}
+\texttt{dados\_incompletos}, & \text{ausência, não finitude ou domínio inválido},\\
+\texttt{inconsistencia}, & \text{restrições de \eqref{eq:domain} violadas},\\
+\texttt{experimental}, & \text{demais casos}.
+\end{cases}
+\label{eq:status}
+\end{equation}
+Valores não calculados são exportados como campos vazios no CSV nativo. No parser da CLI, \code{""}, \code{NA}, \code{..}, \code{...}, \code{X} e \code{-} são \emph{ausentes}; assim, a convenção de \code{-} na aquisição difere da usada na leitura da CLI, depois que o ETL já transformou o valor.
+
+\section{Transformações compartilhadas}
+\subsection{Operações fundamentais}
+Para entradas válidas:
+\begin{align}
+d_{m,t}&=\frac{V_{m,t}}{A_{m,t}},
+&[d]&=\mathrm{R\$/ha},\label{eq:d}\\
+e_{m,t}&=\clip\left(\frac{N_{m,t}+F_{m,t}}{A_{m,t}},0,1\right),
+&e&\in[0,1],\label{eq:e}\\
+b_{m,t}&=\frac{O_{m,t}+C_{m,t}}{T_{m,t}},
+&b&\in[0,2],\label{eq:b}\\
+E_{m,t}&=\frac12+e_{m,t},
+&E&\in[0.5,1.5],\label{eq:E}\\
+S_{m,t}&=25b_{m,t},
+&S&\in[0,50],\label{eq:S}\\
+H(d;k)&=\frac{d}{d+k},
+&k&>0,\label{eq:H}\\
+P_{50}(d;k)&=50H(d;k),
+&P_{50}&\in[0,50),\label{eq:P50}\\
+P_{100}(d;k)&=100H(d;k),
+&P_{100}&\in[0,100).\label{eq:P100}
+\end{align}
+A função
+\[
+\clip(z,a,b)=\min\{\max\{z,a\},b\}
+\]
+é aplicada somente onde explicitamente indicado. As funções \eqref{eq:H}--\eqref{eq:P100} são saturantes racionais da família de Hill com expoente unitário; o parâmetro $k$ é o ponto de meia-saturação:
+\begin{equation}
+P_{50}(k;k)=25,\quad P_{100}(k;k)=50,\quad
+P_{50}(0;k)=0,\quad\lim_{d\to\infty}P_{50}(d;k)=50.
+\end{equation}
+Aproximações assintóticas:
+\begin{equation}
+H(d;k)=\frac{d}{k}+O(d^2/k^2)\;(d/k\to0),\qquad
+H(d;k)=1-\frac{k}{d}+O(k^2/d^2)\;(d/k\to\infty).
+\end{equation}
+
+\subsection{Propriedades matemáticas da transformação produtiva}
+\begin{align}
+\frac{\partial P_{50}}{\partial d}&=\frac{50k}{(d+k)^2}>0,
+&
+\frac{\partial P_{50}}{\partial k}&=-\frac{50d}{(d+k)^2}\le0,\\
+\frac{\partial^2 P_{50}}{\partial d^2}&=-\frac{100k}{(d+k)^3}<0,
+&
+\frac{\partial\ln P_{50}}{\partial\ln d}&=\frac{k}{d+k}\quad(d>0).
+\end{align}
+Estas são propriedades analíticas da formulação, não avaliações empíricas de causalidade ou produtividade física. O sinal de $\partial P/\partial d$ supõe $k>0$ constante e demais variáveis fixas.
+
+\section{Correspondência com as equações exibidas no MÉTIS}
+\label{sec:ponte-interface}
+\textbf{Regra de leitura:} a interface apresenta uma \emph{equação de agregação}, designada como $R$. O campo \code{formula} em \code{modelCatalog} registra essa forma abreviada; o campo \code{pFormula} descreve apenas o componente produtivo. O valor escrito no CSV como \code{resiliencia} corresponde ao indicador operacional $\widehat R$, não a uma resiliência empiricamente observada. Assim, \textbf{$R$ na interface é o nome curto de $\widehat R$ calculado}, quando se refere às quatro saídas do software.
+
+\begin{table}[H]
+\centering\small
+\caption{Correspondência literal entre a equação resumida da interface e a operação executada.}
+\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}p{0.25\textwidth}X@{}}
+\toprule
+\textbf{Modelo} & \textbf{Equação na interface} & \textbf{Definição operacional de P}\\\midrule
+\code{EPS-REF-001} & $R=E(P+S)$ & $P=50\,\clip((\ell(d)-q_{10})/(q_{90}-q_{10}),0,1)$; depende de calibração histórica dos percentis (caso $q_{90}>q_{10}$).\\
+\code{EPS-EXP-002} & $R=w_eE+w_pP+w_sS$ & $P=100d/(d+k)$; usa \emph{outras escalas} para E e S.\\
+\code{EPS-EXP-003} & $R=E(P+S)+\lambda PS/50$ & $P=50d/(d+k)$; inclui termo explícito P--S.\\
+\code{EPS-EXP-004} & $R=E(P+S)$ & $P=50d/(d+k)$; cálculo local condicionado a $k$.\\
+\bottomrule
+\end{tabularx}
+\label{tab:ponte-interface}
+\end{table}
+
+\textbf{Consequência:} a igualdade gráfica $R=E(P+S)$ nos modelos REF-001 e EXP-004 \emph{não implica resultados iguais}. A agregação é a mesma, mas o operador que gera $P$ é outro. Também não é correto substituir diretamente as componentes do EXP-002 nas fórmulas dos outros modelos: o aditivo usa $E_{100}=100e$, $P_{100}=100d/(d+k)$ e $S_{100}=50b$, enquanto os demais usam $E=0.5+e$ e $S=25b$.
+
+Em qualquer modelo, a cadeia de cálculo documentada é:
+\begin{equation}
+\underbrace{(A,N,F,V,T,O,C)}_{\text{dados censitários}}
+\longrightarrow
+\underbrace{\left(e,d,b\right)}_{\text{transformações primárias}}
+\longrightarrow
+\underbrace{\left(E_j,P_j,S_j\right)}_{\text{definições do modelo}}
+\longrightarrow
+\underbrace{\widehat R_j}_{\text{resultado numérico}}.
+\label{eq:ponte-processo}
+\end{equation}
+Nos quatro casos, os valores de $e$, $d$ e $b$ são definidos pelas Eqs.~\eqref{eq:e}, \eqref{eq:d} e \eqref{eq:b}. As fórmulas abertas a seguir mostram como a agregação da interface se transforma em um cálculo com insumos observáveis e parâmetros identificáveis.
+
+\section{EPS-REF-001 --- formulação multiplicativa histórica}
+\subsection{Equação na interface e significado de seus termos}
+A interface exibe $\boxed{R=E(P+S)}$. Nesse modelo, $E=0.5+e$ é um \emph{multiplicador ecológico}; $S=25b$ é a componente social; e $P$ é uma escala de 0 a 50 definida pelo posicionamento de $\ell(d)$ em relação aos quantis históricos $q_{10}$ e $q_{90}$. A letra $R$ exibida deve ser lida como $\widehat R_{\rm REF}$, e não como resiliência emergente mensurada.
+
+\subsection{Definição executada}
+Seja $\ell(d)=\ln(1+d/d_0)$ com $d_0=1~\mathrm{R\$/ha}$ como convenção dimensional explícita, numericamente idêntica a \code{std::log1p(dm)} para valores expressos em R\$/ha. Então:
+\begin{equation}
+g_{\rm ref}(d;q_{10},q_{90})=
+\begin{cases}
+\clip\!\left(\displaystyle\frac{\ell(d)-q_{10}}{q_{90}-q_{10}},0,1\right),
+ & q_{90}>q_{10},\\[5pt]
+0,& q_{90}\le q_{10}\quad\text{(comportamento do código)}.
+\end{cases}
+\end{equation}
+\begin{equation}
+\boxed{
+\begin{aligned}
+E_{\rm ref}&=\tfrac12+e,\\
+P_{\rm ref}&=50\,g_{\rm ref}(d;q_{10},q_{90}),\\
+S_{\rm ref}&=25b,\\
+R_{\rm ref}&=E_{\rm ref}(P_{\rm ref}+S_{\rm ref}).
+\end{aligned}}
+\label{eq:ref}
+\end{equation}
+\subsection{Equação operacional totalmente substituída}
+Substituindo as definições de E, P e S na equação da interface, para $q_{90}>q_{10}$:
+\begin{equation}
+\begin{aligned}
+\boxed{\widehat R_{\rm REF}}
+&=\left(\tfrac12+e\right)\Biggl[
+ 50\,\clip\!\left(\frac{\ln(1+d/d_0)-q_{10}}{q_{90}-q_{10}},0,1\right)
+ +25b\Biggr].
+\end{aligned}
+\label{eq:ref-expanded}
+\end{equation}
+Se $q_{90}\le q_{10}$, a implementação fixa $P=0$ e calcula $\widehat R_{\rm REF}=(0.5+e)25b$. No núcleo C++, essa substituição corresponde ao ramo \code{MODELO_REF_001} da rotina \code{pontuar}, com \code{std::log1p(dm)} e \code{estado(E,P,S)}. A expressão da interface omite deliberadamente essa cadeia; ela precisa ser consultada junto à definição de P e à parametrização vigente.
+
+
+Parâmetros codificados no cabeçalho C++:
+\begin{equation}
+q_{10}=7.27298934926942,\qquad
+q_{90}=8.93207610159435.
+\label{eq:quantis}
+\end{equation}
+Os valores foram originalmente obtidos da distribuição de $\ln(1+d)$ na base estadual; o manifesto histórico informa calibração com $n=496$. Sua identidade científica de referência e seu algoritmo de estimação/amostragem de percentis precisam ser conservados como versão da calibração.
+
+\subsection{Limiar e regiões de saturação}
+Defina
+\begin{equation}
+d_{10}=d_0(\mathrm e^{q_{10}}-1)\approx1439.851229~\mathrm{R\$/ha},\quad
+d_{90}=d_0(\mathrm e^{q_{90}}-1)\approx7569.967168~\mathrm{R\$/ha}.
+\end{equation}
+Para $q_{90}>q_{10}$,
+\begin{equation}
+P_{\rm ref}(d)=\begin{cases}
+0,&d\le d_{10},\\
+50\displaystyle\frac{\ln(1+d/d_0)-q_{10}}{q_{90}-q_{10}},&
+d_{10}<d<d_{90},\\
+50,&d\ge d_{90}.
+\end{cases}
+\end{equation}
+Na faixa interna:
+\begin{align}
+\frac{\partial P_{\rm ref}}{\partial d}
+&=\frac{50}{(q_{90}-q_{10})(d+d_0)},\\
+\frac{\partial^2 P_{\rm ref}}{\partial d^2}
+&=-\frac{50}{(q_{90}-q_{10})(d+d_0)^2}.
+\end{align}
+Nos dois patamares, $\partial P_{\rm ref}/\partial d=0$; nas transições, a derivada clássica não é única.
+
+\subsection{Acoplamento, escalas e estrutura de dependência}
+\begin{align}
+\frac{\partial R_{\rm ref}}{\partial E}&=P+S,\quad
+\frac{\partial R_{\rm ref}}{\partial P}=E,\quad
+\frac{\partial R_{\rm ref}}{\partial S}=E,\\
+\frac{\partial^2 R_{\rm ref}}{\partial E\,\partial P}&=1,\quad
+\frac{\partial^2 R_{\rm ref}}{\partial E\,\partial S}=1,\quad
+\frac{\partial^2 R_{\rm ref}}{\partial P\,\partial S}=0.
+\end{align}
+No domínio nominal:
+\begin{equation}
+0\le R_{\rm ref}\le 150.
+\end{equation}
+O valor $R=100$ não é teto nem probabilidade. A dependência dos quantis derivados de um conjunto de municípios \emph{não} confere invariância à calibração histórica quando a distribuição de referência é recalculada. Com $q_{10},q_{90}$ fixados, a avaliação pontual depende apenas do município e da calibração congelada; são propriedades distintas.
+
+\subsection{Precisão da implementação e da interface}
+\begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}X@{}}
+\toprule
+\textbf{Componente} & \textbf{Valor/condição observada}\\\midrule
+C++ & Valores \eqref{eq:quantis}, 14 casas decimais.\\
+\code{web/app.js} e \code{web/dashboard.js} & \code{paramQ10=7.272989}, \code{paramQ90=8.932076}.\\
+Persistência CSV & Seis casas decimais na CLI.\\
+Parâmetros inválidos & $q_{90}\le q_{10}$ produz $P=0$ no C++; não é lançamento de exceção.\\
+\bottomrule
+\end{tabularx}
+
+\section{EPS-EXP-002 --- composição aditiva ponderada}
+\subsection{Equação na interface e significado de seus termos}
+A interface exibe $\boxed{R=w_eE+w_pP+w_sS}$. Aqui os símbolos E, P e S \emph{não conservam as escalas do modelo REF}: passam a ser $E_{100}$, $P_{100}$ e $S_{100}$. Os pesos $w_e,w_p,w_s$ são parâmetros de composição, não estimativas empíricas de contribuição causal. A letra $R$ exibida designa $\widehat R_{\rm ADD}$.
+
+\subsection{Definição executada}
+\begin{equation}
+\boxed{
+\begin{aligned}
+E_{100}&=100e,\\
+P_{100}&=100\frac{d}{d+k},\\
+S_{100}&=50b,\\
+R_{\rm add}&=w_eE_{100}+w_pP_{100}+w_sS_{100}.
+\end{aligned}}
+\label{eq:add}
+\end{equation}
+\subsection{Equação operacional totalmente substituída}
+A substituição dos componentes transformados torna explícito o que são os três pesos na equação da interface:
+\begin{equation}
+\boxed{\widehat R_{\rm ADD}
+=w_e(100e)+w_p\left(100\frac{d}{d+k}\right)+w_s(50b).}
+\label{eq:add-expanded}
+\end{equation}
+O ramo \code{MODELO_EXP_002} de \code{pontuar} implementa exatamente essa soma. \textbf{Não} se deve empregar $E=0.5+e$ nem $S=25b$ nesta equação: as unidades operacionais dos componentes são próprias do EXP-002.
+
+
+Parâmetros iniciais:
+\begin{equation}
+k=1500~\mathrm{R\$/ha},\qquad
+(w_e,w_p,w_s)=(0.33,0.33,0.34).
+\label{eq:addparams}
+\end{equation}
+\textbf{Escalas distintas do modelo REF:} $E_{100}=100e$ não é $(0.5+e)$ multiplicado por constante sem deslocamento; $P_{100}=2P_{50}$ e $S_{100}=2S$. O modelo representa outra agregação e outra unidade operacional de saída.
+
+\subsection{Domínios, gradiente e substituição}
+Com $k>0$, componentes em $[0,100]$ (saturação produtiva assintótica). Para $w_e,w_p,w_s\ge0$ e $w_e+w_p+w_s=1$:
+\begin{equation}
+0\le R_{\rm add}\le100.
+\end{equation}
+O núcleo C++ \emph{não valida} a não negatividade dos pesos nem sua soma unitária. Assim, esse limite é uma propriedade matemática \emph{condicional}, não invariante garantida para parâmetros arbitrários.
+
+\begin{align}
+\frac{\partial R_{\rm add}}{\partial e}&=100w_e, &
+\frac{\partial R_{\rm add}}{\partial b}&=50w_s,\\
+\frac{\partial R_{\rm add}}{\partial d}&=\frac{100w_pk}{(d+k)^2},&
+\frac{\partial R_{\rm add}}{\partial k}&=-\frac{100w_pd}{(d+k)^2},\\
+\frac{\partial R_{\rm add}}{\partial w_e}&=E_{100},&
+\frac{\partial R_{\rm add}}{\partial w_p}&=P_{100},&
+\frac{\partial R_{\rm add}}{\partial w_s}&=S_{100}.
+\end{align}
+Em variáveis componentes:
+\begin{equation}
+\frac{\partial^2R_{\rm add}}{\partial E_{100}\partial P_{100}}
+=\frac{\partial^2R_{\rm add}}{\partial E_{100}\partial S_{100}}
+=\frac{\partial^2R_{\rm add}}{\partial P_{100}\partial S_{100}}=0.
+\end{equation}
+A compensação marginal no interior do domínio, mantendo $R_{\rm add}$:
+\[
+w_e\,\mathrm dE_{100}+w_p\,\mathrm dP_{100}+w_s\,\mathrm dS_{100}=0.
+\]
+A interpretação de $w$ está condicionada às escalas das componentes \cite{OECD2008}.
+
+\subsection{Controles da interface}
+Na interface cartográfica, ao editar $w_e$ ou $w_p$, aplica-se
+$w_s=\max(0,1-w_e-w_p)$; no dashboard, aplica-se
+$w_s=\max(0.05,1-w_e-w_p)$. Em ambos os casos pode ocorrer
+$w_e+w_p+w_s>1$ quando o piso de $w_s$ é ativado. Os pesos não são argumentos disponíveis na CLI \code{resiliencia-rs compute}, embora sejam parâmetros aceitos na API C++ de memória da biblioteca.
+
+\section{EPS-EXP-003 --- acoplamento produtivo-social}
+\subsection{Equação na interface e significado de seus termos}
+A interface exibe $\boxed{R=E(P+S)+\lambda PS/50}$. O primeiro termo reproduz a \emph{forma de agregação} do modelo autônomo, usando os mesmos E, P e S; o segundo acrescenta a interação formal entre P e S controlada por $\lambda$. A letra $R$ exibida designa $\widehat R_{\rm INT}$.
+
+\subsection{Definição executada}
+\begin{equation}
+\boxed{
+\begin{aligned}
+E_{\rm int}&=\tfrac12+e,\\
+P_{\rm int}&=50\frac{d}{d+k},\\
+S_{\rm int}&=25b,\\
+R_{\rm int}&=E_{\rm int}(P_{\rm int}+S_{\rm int})
++\lambda\frac{P_{\rm int}S_{\rm int}}{50}.
+\end{aligned}}
+\label{eq:int}
+\end{equation}
+\subsection{Equação operacional totalmente substituída}
+\begin{equation}
+\begin{aligned}
+\widehat R_{\rm INT}
+&=\left(\tfrac12+e\right)\left(50\frac{d}{d+k}+25b\right)\\
+&\quad+\frac{\lambda}{50}\left(50\frac{d}{d+k}\right)(25b).
+\end{aligned}
+\label{eq:int-expanded}
+\end{equation}
+O ramo \code{MODELO_EXP_003} de \code{pontuar} implementa a parcela basal $E(P+S)$ e a parcela adicional \code{sinergia}. A expressão matemática denomina \emph{interação formal} a parcela $\lambda PS/50$; sua presença não demonstra mecanismo de sinergia empiricamente observado.
+
+
+Parâmetros iniciais: $k=1500~\mathrm{R\$/ha}$ e $\lambda=0.5$.
+
+\subsection{Separação algébrica e interações}
+Definindo $R_{\rm aut}=E(P+S)$ para a mesma observação e os mesmos $k$:
+\begin{equation}
+\boxed{R_{\rm int}-R_{\rm aut}
+=\frac{\lambda PS}{50}.}
+\label{eq:delta34}
+\end{equation}
+Assim, se $\lambda\ge0$ e $P,S\ge0$, $R_{\rm int}\ge R_{\rm aut}$.
+\begin{align}
+\frac{\partial R_{\rm int}}{\partial E}&=P+S,&
+\frac{\partial R_{\rm int}}{\partial P}&=E+\frac{\lambda S}{50},&
+\frac{\partial R_{\rm int}}{\partial S}&=E+\frac{\lambda P}{50},\\
+\frac{\partial R_{\rm int}}{\partial\lambda}&=\frac{PS}{50},&
+\frac{\partial^2R_{\rm int}}{\partial P\partial S}&=\frac{\lambda}{50},&
+\frac{\partial^2R_{\rm int}}{\partial E\partial P}
+&=\frac{\partial^2R_{\rm int}}{\partial E\partial S}=1.
+\end{align}
+\begin{equation}
+\frac{\partial R_{\rm int}}{\partial d}
+=\left(E+\frac{\lambda S}{50}\right)\frac{50k}{(d+k)^2},
+\quad
+\frac{\partial R_{\rm int}}{\partial k}
+=-\left(E+\frac{\lambda S}{50}\right)\frac{50d}{(d+k)^2}.
+\end{equation}
+\textbf{Limites condicionais:}
+\begin{equation}
+0\le R_{\rm int}\le150+50\lambda\quad\text{se }\lambda\ge0,\qquad
+R_{\rm int}\le175\quad\text{para }\lambda=0.5.
+\end{equation}
+A interface disponibiliza $\lambda\in[0,1]$. O método C++ não verifica esse intervalo nem a finitude de $\lambda$.
+
+\subsection{Estrutura relacional}
+O termo $\lambda PS/50$ representa interação bilinear não condicionada por $E$, ao contrário da parcela basal $E(P+S)$. A decomposição matemática é explícita:
+\[
+R_{\rm int}= \underbrace{EP}_{\text{parcela E--P}}
++\underbrace{ES}_{\text{parcela E--S}}
++\underbrace{\frac{\lambda PS}{50}}_{\text{parcela P--S}}.
+\]
+Essas parcelas são \emph{termos de modelo}, não estimativas de mecanismos ecológicos, sociais ou produtivos observados.
+
+\section{EPS-EXP-004 --- referência municipal autônoma}
+\subsection{Equação na interface e significado de seus termos}
+A interface exibe $\boxed{R=E(P+S)}$, exatamente a mesma expressão \emph{abreviada} do modelo REF-001. A diferença está na componente produtiva: aqui $P=50d/(d+k)$, calculada diretamente com os dados do município e o parâmetro $k$, sem a posição do município na distribuição estadual. A letra $R$ exibida designa $\widehat R_{\rm AUT}$.
+
+\subsection{Definição executada}
+\begin{equation}
+\boxed{
+\begin{aligned}
+E_{\rm aut}&=\tfrac12+e,\\
+P_{\rm aut}&=50\frac{d}{d+k},\\
+S_{\rm aut}&=25b,\\
+R_{\rm aut}&=E_{\rm aut}(P_{\rm aut}+S_{\rm aut}).
+\end{aligned}}
+\label{eq:aut}
+\end{equation}
+\subsection{Equação operacional totalmente substituída}
+\begin{equation}
+\boxed{\widehat R_{\rm AUT}
+=\left(\tfrac12+e\right)\left(50\frac{d}{d+k}+25b\right).}
+\label{eq:aut-expanded}
+\end{equation}
+O ramo final de \code{pontuar} aplica essa transformação e chama \code{estado(E,P,S)}. A comparação com a Eq.~\eqref{eq:ref-expanded} evidencia que \textbf{alterar a regra de P altera o indicador mesmo quando a equação resumida é idêntica}. A invariância municipal pressupõe $k$ fixo, a mesma versão de código e os mesmos dados locais.
+
+
+Parâmetro inicial: $k=1500~\mathrm{R\$/ha}$.
+\subsection{Invariância municipal}
+Para dois conjuntos de dados $\mathbf{X}$ e $\mathbf{X}'$ quaisquer, e um município $m$, se
+$\mathbf{x}_{m,t}=\mathbf{x}'_{m,t}$ e $k'=k$, então
+\[
+R_{\rm aut}(\mathbf{x}_{m,t};k)=
+R_{\rm aut}(\mathbf{x}'_{m,t};k).
+\]
+A propriedade supõe identidade dos parâmetros e do código. Nenhuma estatística de outros municípios integra \eqref{eq:aut}. A fórmula não elimina a necessidade de explicitar uma convenção para $k$, que é calibração externa ao vetor observado.
+
+\subsection{Sensibilidade formal}
+\begin{align}
+\frac{\partial R_{\rm aut}}{\partial e}&=P+S,&
+\frac{\partial R_{\rm aut}}{\partial b}&=25E,\\
+\frac{\partial R_{\rm aut}}{\partial d}&=\frac{50Ek}{(d+k)^2},&
+\frac{\partial R_{\rm aut}}{\partial k}&=-\frac{50Ed}{(d+k)^2}.
+\end{align}
+\begin{align}
+\frac{\partial^2 R_{\rm aut}}{\partial e\partial d}
+&=\frac{50k}{(d+k)^2},&
+\frac{\partial^2 R_{\rm aut}}{\partial e\partial b}&=25.
+\end{align}
+Com $E\in[0.5,1.5]$ e $P,S\in[0,50]$:
+$0\le R_{\rm aut}\le150$, sem saturação artificial do resultado em 100.
+
+\section{Matriz comparativa dos indicadores paramétricos calculados}
+\begin{longtable}{@{}p{0.205\textwidth}p{0.16\textwidth}p{0.17\textwidth}p{0.18\textwidth}p{0.145\textwidth}@{}}
+\toprule
+\textbf{Critério} & \textbf{REF-001} & \textbf{EXP-002} & \textbf{EXP-003} & \textbf{EXP-004}\\\midrule\endfirsthead
+\toprule\textbf{Critério}&\textbf{REF-001}&\textbf{EXP-002}&\textbf{EXP-003}&\textbf{EXP-004}\\\midrule\endhead
+Ecológico & $0.5+e$ & $100e$ & $0.5+e$ & $0.5+e$\\
+Produtivo & $50g_{\rm ref}(d;q)$ & $100d/(d+k)$ & $50d/(d+k)$ & $50d/(d+k)$\\
+Social & $25b$ & $50b$ & $25b$ & $25b$\\
+Agregação & $E(P+S)$ & $\sum w_iX_i$ & $E(P+S)+\lambda PS/50$ & $E(P+S)$\\
+Parâmetros & $q_{10},q_{90}$ & $k,w_e,w_p,w_s$ & $k,\lambda$ & $k$\\
+Saturação P & percentis / corte & racional & racional & racional\\
+Interação E--P/E--S & sim & não & sim & sim\\
+Interação P--S explícita & não & não & sim & não\\
+Calibração intermunicipal de origem & sim & não & não & não\\
+$R$ nominal máximo com padrões & 150 & 100 (pesos válidos) & 175 & 150\\
+\bottomrule
+\end{longtable}
+
+\textbf{Condições de comparabilidade:}
+\[
+R_{\rm REF},\;R_{\rm ADD},\;R_{\rm INT},\;R_{\rm AUT}
+\]
+são representações numéricas alternativas de R, construídas por funções diferentes. A hipótese futura de uma quarta dimensão emergente não implica que o indicador R demonstre sua ocorrência, nem equivalência matemática entre operadores. Diferenças absolutas entre esses números não constituem, sem uma ponte explícita entre construtos e escalas, magnitudes comparáveis de ``ganho ou perda de resiliência'' \cite{OECD2008,Carpenter2001}.
+
+\subsection{Relações exatas entre formulações}
+\begin{equation}
+R_{\rm INT}=R_{\rm AUT}+\frac{\lambda P S}{50},
+\qquad
+R_{\rm REF}-R_{\rm AUT}
+=E(P_{\rm REF}-P_{\rm AUT}),
+\end{equation}
+a segunda identidade valendo para $e,b$ comuns, $q$ e $k$ fixos e modelos implementados no mesmo município. A diferença entre REF e AUT é induzida \emph{exclusivamente} por suas transformações produtivas nesse par.
+
+\section{Experimento reproduzível com dados municipais observados}
+\subsection{Entrada: Bagé, Censo Agropecuário 2017}
+Registro: \code{4301602} (Bagé, 2017).\par\noindent\path{data/gerados/municipios_rs_2017_homologado.csv}
+\begin{equation}
+\begin{aligned}
+A&=365428~\mathrm{ha},&N&=185738~\mathrm{ha},&F&=28375~\mathrm{ha},\\
+V&=444983000~\mathrm{R\$},&
+T&=1127,& O&=374,& C&=504.
+\end{aligned}
+\label{eq:bagedata}
+\end{equation}
+\subsection{Transformações intermediárias}
+\begin{align}
+d&=\frac{444983000}{365428}=1217.703624243353\ \mathrm{R\$/ha},\\
+e&=\frac{185738+28375}{365428}=0.585923902930263,\\
+b&=\frac{374+504}{1127}=0.779059449866903,\\
+E&=1.085923902930263,\qquad S=19.476486246673.
+\end{align}
+Com $d<d_{10}\approx1439.851229$, $P_{\rm REF}=0$.
+
+\subsection{Saídas para parâmetros padrão}
+\begin{table}[H]
+\centering
+\caption{Reconstituição aritmética independente de Bagé, 2017.}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Modelo & $E$ & $P$ & $S$ & $R$\\\midrule
+EPS-REF-001 &1.085924&0.000000&19.476486&21.149982\\
+EPS-EXP-002 &58.592390&44.806344&38.952972&47.365593\\
+EPS-EXP-003 &1.085924&22.403172&19.476486&49.841472\\
+EPS-EXP-004 &1.085924&22.403172&19.476486&45.478122\\
+\bottomrule
+\end{tabular}
+\label{tab:bage}
+\end{table}
+\subsection{Conferência direta com as equações exibidas}
+Para a mesma observação de Bagé e os parâmetros declarados, as quatro operações resumidas na interface podem ser refeitas com os componentes calculados (os arredondamentos aqui são apenas para exposição):
+\begin{align*}
+\widehat R_{\rm REF}
+&\approx 1.085924\,(0+19.476486)=21.149982,\\
+\widehat R_{\rm ADD}
+&\approx 0.33(58.592390)+0.33(44.806344)+0.34(38.952972)
+=47.365593,\\
+\widehat R_{\rm INT}
+&\approx 1.085924(22.403172+19.476486)
++0.5\frac{(22.403172)(19.476486)}{50}
+=49.841472,\\
+\widehat R_{\rm AUT}
+&\approx 1.085924(22.403172+19.476486)=45.478122.
+\end{align*}
+Os valores finais foram calculados antes do arredondamento das componentes; substituições com seis casas decimais podem gerar diferenças na última casa. Esta conferência mostra \emph{identidade entre agregação resumida, definição operacional dos componentes e resultado do modelo}, e não equivalência científica das escalas dos quatro indicadores.
+
+No EXP-003, o termo $\lambda PS/50$ é aproximadamente $4.363350675647$; no EXP-004 este termo é nulo. O CSV de resultados de REF-001 publicado no repositório registra $R=21.149982$ para Bagé.
+
+\subsection{Sondas e casos especiais}
+\begin{longtable}{@{}p{0.48\textwidth}p{0.45\textwidth}@{}}
+\toprule
+\textbf{Entrada / condição}&\textbf{Resultado matemático esperado}\\\midrule\endfirsthead
+\toprule\textbf{Entrada / condição}&\textbf{Resultado esperado}\\\midrule\endhead
+$E=0.7,\ P=35,\ S=30$&$R=45.5$ na função \code{estado}\\
+$E=1.0,\ P=35,\ S=30$&$R=65.0$\\
+$E=1.3,\ P=35,\ S=30$&$R=84.5$\\
+$d=0,\ k>0$&$P_{50}=P_{100}=0$\\
+$d=k=1500~\mathrm{R\$/ha}$&$P_{50}=25,\ P_{100}=50$\\
+$\lambda=0$ no EXP-003&$R_{\rm INT}=R_{\rm AUT}$\\
+$P=0$ ou $S=0$ no EXP-003&Parcela sinérgica igual a zero\\
+$N+F>A+10^{-7}$&\code{inconsistencia} no C++\\
+$O>T$ ou $C>T$&\code{inconsistencia} no C++\\
+$V$ ausente&\code{dados_incompletos}; $P,R$ não calculados\\
+$k=0$, $k<0$ ou $k$ não finito&Exceção no C++; ocorre \emph{mesmo no REF}, que não usa $k$\\
+$q_{90}\le q_{10}$&$P_{\rm REF}=0$ no C++, sem exceção\\
+Identificador de modelo desconhecido&\emph{Fallback} para a fórmula EXP-004, embora a etiqueta de modelo original seja preservada\\
+\bottomrule
+\end{longtable}
+
+\section{Reprodução dos arquivos publicados}
+\subsection{Referência congelada}
+\begin{tabularx}{\textwidth}{@{}p{0.31\textwidth}X@{}}
+\toprule
+\textbf{Chave de proveniência} & \textbf{Valor}\\\midrule
+Repositório & \url{https://github.com/jpereiratrindade/METIS}\\
+Commit & \code{31d194a759debf2b6eeb24db7fa9223baef2c65f}\\
+Modelo C++ fonte (\emph{blob Git}) & \code{91aa5015cacf1e22c5f01ed31cab62a13bdbeb4e}\\
+Cabeçalho (\emph{blob Git}) & \code{6fe50d586dc4e70bc18860331aad30755d34f090}\\
+CLI (\emph{blob Git}) & \code{7dde4f79116624c724ab9c0ab1e632b9e8ff7eed}\\
+Dados 2017 (\emph{blob Git}) & \code{3e1506791d04c1c12cfea7fbcb32c02d992fc8c6}\\
+Dados 2006 (\emph{blob Git}) & \code{473ec8e9d04eac972859c0e722dd707438381e78}\\
+Valores de referência 2017 & \code{results/RS_497_RESULTADOS_2017.csv}\\
+Valores de referência 2006 & \code{results/RS_497_RESULTADOS_2006.csv}\\
+\bottomrule
+\end{tabularx}
+Hashes de \emph{blob Git} não devem ser interpretados como SHA-256 dos arquivos; são identificadores Git de conteúdo.
+
+\subsection{Comandos nativos}
+\begin{lstlisting}[language=bash]
+git clone https://github.com/jpereiratrindade/METIS.git
+cd METIS
+git checkout 31d194a759debf2b6eeb24db7fa9223baef2c65f
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+./build/resiliencia-rs compute \
+  data/gerados/municipios_rs_2017_homologado.csv \
+  /tmp/metis_2017_ref.csv --model EPS-REF-001
+./build/resiliencia-rs compute \
+  data/gerados/municipios_rs_2006_homologado.csv \
+  /tmp/metis_2006_ref.csv --model EPS-REF-001
+./build/resiliencia-rs compute \
+  data/gerados/municipios_rs_2017_homologado.csv \
+  /tmp/metis_2017_aut.csv --model EPS-EXP-004 --k 1500
+\end{lstlisting}
+A saída é gerada em ponto flutuante de dupla precisão, por linha, com campos numéricos formatados em seis casas decimais. A CLI pública permite selecionar modelo e $k$, mas \emph{não} disponibiliza flags para alterar $q_{10},q_{90},w_e,w_p,w_s,\lambda$ no commit examinado. Essas alternativas dependem da API da biblioteca, da interface web ou da modificação/recompilação.
+
+\subsection{Confrontação independente de 497 registros por ano}
+O recálculo desta revisão empregou as equações extraídas do C++ em implementação independente (JavaScript), comparando cada componente numérica publicamente persistida do REF-001 com os dois CSVs de observações. Critério:
+\[
+\max_{m,j}\left|
+\widehat{Y}^{\,\mathrm{ind}}_{m,j}-
+Y^{\,\mathrm{CSV}}_{m,j}
+\right|\le 5.1\times10^{-7}
+\]
+para $j\in\{d,e,E,P,S,R\}$ e registros com \code{status=experimental}. Resultados:
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Censo & Registros & Válidos & Incompletos & Divergências acima de $5.1\times10^{-7}$\\\midrule
+2017&497&492&5&0\\
+2006&497&493&4&0\\
+\bottomrule
+\end{tabular}
+\caption{Reprodução numérica independente de REF-001, sob dados e calibração do repositório.}
+\end{table}
+A maior distância observada para valores não arredondados versus CSV foi inferior a $5.0\times10^{-7}$ em cada ano, compatível com arredondamento a seis casas. Os mesmos resultados não validam os construtos científicos nem auditam os dados originais do SIDRA.
+
+\subsection{Especificação mínima do confronto}
+Um confronto reprodutível identifica
+\begin{equation}
+\mathcal{E}=(\mathrm{commit},\mathrm{modelo},\text{versão},
+\mathrm{arquivo},\mathrm{ano},\boldsymbol{\theta},\mathrm{parser},
+\text{precisão},\text{saída}),
+\end{equation}
+com $\boldsymbol{\theta}$ incluindo \emph{todos} os parâmetros relevantes ao modelo; no modelo aditivo, pesos; no interativo, $\lambda$; no histórico, percentis. O manifesto atualmente emitido pela CLI contém somente modelo e $k$ na seção de parametrização, não o vetor completo dos valores efetivos de REF/ADD/INT.
+
+\section{Correspondência com as interfaces web}
+\subsection{Fatores de estado e precisão}
+No dashboard, o estado ecológico é modulado por $\alpha$:
+\begin{equation}
+e^{\mathrm{dash}}=\clip\left(\alpha\cdot\clip\left(\frac{N+F}{A},0,1\right),0,1\right),
+\quad
+0.50\le \alpha\le1.50\quad\text{no controle HTML}.
+\label{eq:alpha}
+\end{equation}
+No dashboard, $\alpha=1$ por padrão. Na cartografia \code{web/app.js} e no núcleo C++ não existe o mesmo fator $\alpha$ nos modelos da função \code{pontuar}. Quando $\alpha\ne1$, o dashboard executa \emph{cenário adicional da interface} que não corresponde a uma invocação padrão da CLI.
+
+\subsection{Diferenças registradas entre ambientes}
+\begin{longtable}{@{}p{0.24\textwidth}p{0.30\textwidth}p{0.37\textwidth}@{}}
+\toprule
+\textbf{Elemento}&\textbf{Núcleo/CLI}&\textbf{Interface web}\\\midrule\endfirsthead
+\toprule\textbf{Elemento}&\textbf{Núcleo/CLI}&\textbf{Interface web}\\\midrule\endhead
+Quantis REF & Constantes completas (14 decimais) & Constantes com 6 decimais; erro de saída observado até cerca de $1.22\times10^{-5}$ em R para os CSVs examinados.\\
+Fator ecológico & Sem $\alpha$ & Dashboard: $\alpha$ ativo; cartografia: sem $\alpha$.\\
+Inconsistência de entrada & Testa $N+F>A+10^{-7}$, $O>T$, $C>T$, não finitos e negativos & \code{computeSingleModel} valida sobretudo presença, $A>0,T>0$; não repete todas as condições C++.\\
+Pesos & Padrões internos; não expostos na CLI & Ajustáveis; dois pisos diferentes para $w_s$, sem garantia geral de soma 1.\\
+Sinergia & Padrão 0.5; não exposta na CLI & Ajustável em controles UI.\\
+Modelo desconhecido & Entra no ramo EXP-004 silenciosamente & Também entra no ramo final EXP-004.\\
+Trajetória histórica & Manifesto identifica trajetória experimental nos resultados publicados & Cartografia pode carregar pontuações armazenadas de REF-001 mesmo com outro modelo selecionado; o estado exibido deve ser interpretado conforme rotina de navegação.\\
+Ano & CLI aceita string de 4 dígitos presente no CSV e 497 IDs & Interface tem controles para 2006/2017; mudança de ano seleciona outro CSV.\\
+Saída & CSV numérico com 6 decimais & Formatação visual frequentemente com 2 decimais.\\
+\bottomrule
+\end{longtable}
+O modo \code{historica} da cartografia repõe \code{scores2017} ou \code{scores2006} persistidos no repositório. Uma linha de comparação entre modelos que utiliza recálculo e uma camada de mapa em modo histórico podem portanto não partilhar a mesma execução matemática. A correspondência deve ser registrada na versão futura do contrato de interface.
+
+\section{Eixo temporal e relações com episódios}
+\subsection{Trajetórias observadas e simulações}
+Considere $R_m(t;\mathcal{M},\theta,d_t)$ para modelo $\mathcal{M}$, parâmetros $\theta$ e dados $d_t$. Uma diferença
+\[
+\Delta R_m=R_m(2017;\mathcal{M},\theta)-R_m(2006;\mathcal{M},\theta)
+\]
+é aritmeticamente calculável, mas só possui interpretação longitudinal condicionada à equivalência dos conceitos censitários, valores monetários deflacionados ou padronizados, limites territoriais, funções e parâmetros. A expressão é apresentada como \emph{contrato analítico condicional}; não implica que tais condições estejam satisfeitas pelos arquivos vigentes.
+
+\subsection{Evidência externa e transição epistêmica}
+As camadas INMET/AdaptaBrasil não entram em \eqref{eq:ref}, \eqref{eq:add}, \eqref{eq:int} ou \eqref{eq:aut}. Um aviso pode relacionar-se a um município por interseção espacial e motivar um episódio, mas não constitui observação de ocorrência, intensidade, dano ou recuperação.
+
+Para uma futura confrontação empírica, uma saída anterior $R_m(t_0)$ pode ser fixada, preservando \emph{modelo, versão, parâmetros, dados e data}. A variável de resposta pós-perturbação $\mathbf{y}_m$ ainda precisa de definição observacional própria. Em termos gerais:
+\[
+\mathrm{Confronto}
+= \mathcal{C}\!\left(R_m(t_0;\mathcal{M},\theta),
+\mathbf{y}_m(t_0:t_1), \mathbf{z}_m\right),
+\]
+onde $\mathbf{z}_m$ contém condições de exposição, duração e confundidores que não estão definidos nas quatro formulações examinadas. A função $\mathcal C$ permanece \textbf{não especificada e não validada}, evitando que o indicador R seja tratado como resposta observada.
+
+\section{Matriz de conformidade e pendências da especificação}
+\begin{longtable}{@{}p{0.11\textwidth}p{0.49\textwidth}p{0.31\textwidth}@{}}
+\toprule
+\textbf{ID}&\textbf{Constatação no snapshot}&\textbf{Condição para consolidação definitiva}\\\midrule\endfirsthead
+\toprule\textbf{ID}&\textbf{Constatação}&\textbf{Condição}\\\midrule\endhead
+M-01&REF calibra P por percentis intermunicipais; EXP-004 usa $k$ fixado.&Versionar separadamente famílias e calibrações; não presumir mesmo domínio conceitual.\\
+M-02&EXP-002 possui escala própria, distinta da referência.&Documentar unidades e comparações condicionais.\\
+M-03&$k$ e $\lambda$ são escolhas de parametrização, não estimadores empiricamente calibrados nesta revisão.&Registrar origem, domínio e análise de sensibilidade.\\
+M-04&Fator $\alpha$ existe no dashboard, não no C++.&Identificar o modo de execução e a função exata.\\
+M-05&$w_s$ é recalculado com pisos diferentes nas duas interfaces.&Normalização e validação deverão ter contrato uniforme.\\
+M-06&Desconhecido \code{model_id} usa EXP-004 sem erro.&Rejeição explícita ou rastreabilidade inequívoca do fallback.\\
+M-07&$q_{90}\le q_{10}$ produz $P=0$ no REF.&Estabelecer tratamento como parâmetro inválido ou convenção documentada.\\
+M-08&Manifesto CLI omite $q$, pesos e $\lambda$.&Manifesto deve conter vetor paramétrico integral e hash do código.\\
+M-09&ETL interpreta \code{-} como zero e matas parcialmente ausentes como soma dos valores conhecidos.&Homologar interpretação estatística em metadados oficiais.\\
+M-10&Dados monetários de 2006 e 2017 são nominais.&Exigir deflação e análise de comparabilidade antes de inferir variação.\\
+M-11&Códigos de 2006 são associados à lista municipal de 2017.&Declarar política para mudanças de malha ou unidades territoriais.\\
+M-12&As quatro formulações resultam em números chamados R.&Não inferir comensurabilidade sem análise de escalas/construtos.\\
+M-13&Os controles visuais podem usar histórico REF mesmo se outro modelo estiver selecionado.&Vincular toda visualização a identificador inequívoco de execução.\\
+M-14&A CLI nativa não aceita flags para todos os parâmetros dos quatro modelos.&Expor API paramétrica ou script reproduzível de referência.\\
+M-15&Os testes de código não equivalem a confronto com resiliência empiricamente observada.&Separar homologação computacional de validação científica.\\
+\bottomrule
+\end{longtable}
+
+\section{Coerência entre a proposição das quatro dimensões e os resultados computacionais}
+\begin{enumerate}
+\item A hipótese científica considera a possibilidade de resiliência como \emph{quarta dimensão emergente}, relacional e dependente de contextos, trajetórias e perturbações; sua identificação empírica está postergada e nenhum dado censitário fornece observação direta dessa emergência.
+\item As três dimensões E, P e S possuem no software atual \emph{representações por indicadores parciais} e não exaustivos; os símbolos iguais entre modelos não asseguram igualdade de escala, conteúdo operacional ou efeito.
+\item O cálculo $\widehat R^{(j)}=f_j(E^{(j)},P^{(j)},S^{(j)};\theta_j)$ constitui uma \emph{hipótese de representação}. A escolha do operador é objeto de investigação, não pressuposto empírico demonstrado.
+\item No EXP-002, a ausência de interações explícitas torna a função aditiva uma referência para avaliar o efeito de substituir composição linear por operadores relacionais; ela não representa emergência por interação em sentido matemático estrito.
+\item Nos modelos REF-001, EXP-003 e EXP-004, os produtos cruzados formalizam dependências entre componentes; tais dependências não demonstram o processo de emergência, persistência, adaptação ou reorganização diante de perturbações.
+\item O recorte municipal agropecuário demonstra uma forma atual de materialização e teste das formulações, sem converter o recorte em definição do MÉTIS.
+\end{enumerate}
+
+\section{Critérios de aceitação de uma versão canônica}
+A especificação pode ser declarada \emph{operacionalmente reproduzível} quando:
+\begin{enumerate}
+\item os insumos forem acessíveis com hash, ano, fonte, categorias e unidades;
+\item um commit e um compilador forem fixados para o núcleo;
+\item o contrato de cada modelo incluir domínio e todos os parâmetros efetivos;
+\item o algoritmo devolver a mesma categoria de validade e os mesmos componentes de cada município;
+\item a saída independente concordar até a tolerância numérica declarada;
+\item a interface apresentar o identificador exato da execução e não misturar base histórica com cenário ativo;
+\item divergências forem preservadas, sem correção silenciosa da série histórica;
+\item testes científicos futuros forem documentados separadamente de testes de software.
+\end{enumerate}
+A reprodução numérica não constitui, por si, evidência de validade de construto ou de prognóstico de resposta a perturbações \cite{Holling1973,Carpenter2001,Walker2004}.
+
+\section{Referências técnicas e científicas}
+\begin{thebibliography}{99}\setlength{\itemsep}{4pt}
+\bibitem{Holling1973}
+HOLLING, C. S. Resilience and stability of ecological systems.
+\emph{Annual Review of Ecology and Systematics}, v. 4, p. 1--23, 1973.
+\href{https://doi.org/10.1146/annurev.es.04.110173.000245}{doi:10.1146/annurev.es.04.110173.000245}.
+
+\bibitem{Carpenter2001}
+CARPENTER, S. R.; WALKER, B.; ANDERIES, J. M.; ABEL, N. From metaphor to measurement: resilience of what to what?
+\emph{Ecosystems}, v. 4, p. 765--781, 2001.
+\href{https://doi.org/10.1007/s10021-001-0045-9}{doi:10.1007/s10021-001-0045-9}.
+
+\bibitem{Walker2004}
+WALKER, B.; HOLLING, C. S.; CARPENTER, S. R.; KINZIG, A.
+Resilience, adaptability and transformability in social--ecological systems.
+\emph{Ecology and Society}, v. 9, n. 2, art. 5, 2004.
+\url{https://www.ecologyandsociety.org/vol9/iss2/art5/}.
+
+\bibitem{OECD2008}
+OECD; EUROPEAN UNION; JOINT RESEARCH CENTRE.
+\emph{Handbook on Constructing Composite Indicators: Methodology and User Guide}.
+Paris: OECD Publishing, 2008.
+\href{https://doi.org/10.1787/9789264043466-en}{doi:10.1787/9789264043466-en}.
+
+\bibitem{Saltelli2008}
+SALTELLI, A.; RATTO, M.; ANDRES, T.; CAMPOLONGO, F.; CARIBONI, J.;
+GATELLI, D.; SAISANA, M.; TARANTOLA, S.
+\emph{Global Sensitivity Analysis: The Primer}.
+Chichester: Wiley, 2008.
+\href{https://doi.org/10.1002/9780470725184}{doi:10.1002/9780470725184}.
+
+\bibitem{IBGE2017}
+IBGE. \emph{Censo Agropecuário 2017}. Consulta pública e tabulação via SIDRA, tabelas 6881, 6898, 6780, 6773. Disponível em: \url{https://www.ibge.gov.br/estatisticas/economicas/agricultura-e-pecuaria/21814-2017-censoagropecuario.html}. Acesso em: 23 nov. 2026.
+
+\bibitem{IBGE2006}
+IBGE. \emph{Censo Agropecuário 2006}. SIDRA, tabelas 1011, 836, 1016. Disponível em: \url{https://www.ibge.gov.br/estatisticas/economicas/agricultura-e-pecuaria/9827-censo-agropecuario.html}. Acesso em: 23 nov. 2026.
+
+\bibitem{METISRepo}
+MÉTIS. \emph{Repositório técnico do sistema}; commit
+\href{https://github.com/jpereiratrindade/METIS/commit/31d194a759debf2b6eeb24db7fa9223baef2c65f}{31d194a759debf2b6eeb24db7fa9223baef2c65f}, 12 nov. 2026.
+
+\bibitem{DIRMUN}
+MÉTIS. \emph{METIS-DIR-MUN-001 --- Diretriz de reorientação metodológica}.
+\url{https://github.com/jpereiratrindade/METIS/blob/main/docs/METIS-DIR-MUN-001.md}.
+
+\bibitem{DIRMULTI}
+MÉTIS. \emph{METIS-DIR-MULTI-002 --- Diretriz de evolução para modelos concorrentes e séries}.
+\url{https://github.com/jpereiratrindade/METIS/blob/main/docs/METIS-DIR-MULTI-002.md}.
+\end{thebibliography}
+
+\appendix
+\section{Contrato operacional da CLI e da biblioteca}
+\begin{lstlisting}[language=C++]
+// Assinaturas consultadas em include/resiliencia/model.hpp
+std::optional<double> densidade_monetaria(const RawMunicipio& m);
+Nota pontuar(const RawMunicipio& m, const ParametrosExperimento& p);
+std::vector<Nota> confrontar_modelos(const RawMunicipio& m,
+                                    const ParametrosExperimento& p);
+double estado(double E, double P, double S);
+\end{lstlisting}
+A rotina \code{confrontar_modelos} preserva os parâmetros recebidos e altera apenas o identificador de modelo, executando os quatro modelos na ordem REF-001, EXP-002, EXP-003, EXP-004.
+
+O núcleo verifica $k>0$ \emph{antes} da seleção da fórmula, inclusive no REF. A função \code{estado} verifica finitude, $E>0$, $P\ge0$, $S\ge0$ e retorna $E(P+S)$.
+
+\section{Dicionário de resultados persistidos}
+\begin{longtable}{@{}p{0.33\textwidth}p{0.57\textwidth}@{}}
+\toprule
+\textbf{Coluna CSV}&\textbf{Definição operacional}\\\midrule\endfirsthead
+\toprule\textbf{Coluna CSV}&\textbf{Definição}\\\midrule\endhead
+\code{codigo_ibge}&Chave textual de sete dígitos\\
+\code{municipio}&Nome da observação\\
+\code{ano_referencia}&String de quatro dígitos\\
+\code{modelo}&Identificador solicitado, mesmo se houver fallback\\
+\code{densidade_monetaria_ha}&$d$, seis casas quando calculável\\
+\code{ecologica_indice}&$e$, seis casas quando calculável\\
+\code{ecologica_multiplicador}&Componente $E$ da fórmula selecionada; no EXP-002 representa $100e$ e \emph{não} multiplicador\\
+\code{produtiva}&$P$ específico do modelo\\
+\code{social}&$S$ específico do modelo\\
+\code{resiliencia}&Valor numérico $\widehat R$ da formulação selecionada, não a resiliência observada\\
+\code{status}&\code{experimental}, \code{dados_incompletos} ou \code{inconsistencia}\\
+\bottomrule
+\end{longtable}
+
+\section{Limite entre indicador paramétrico e fenômeno emergente}
+Nas quatro implementações examinadas, $E$, $P$ e $S$ são aproximações operacionais de dimensões constitutivas, obtidas a partir de dados agregados dos estabelecimentos agropecuários; $\widehat R$ é um indicador calculado a partir de uma hipótese matemática. Não representa observação, detecção nem demonstração de uma dimensão emergente. O cálculo efetivamente implementado é:
+\[
+\widehat R_{m,t}^{(\mathcal M)}
+=f_{\mathcal M}\big(\mathbf x_{m,t};\theta_{\mathcal M}\big).
+\]
+Não existe no conjunto de quatro modelos uma variável observacional de estabilidade após choque, persistência de funções, tempo de recuperação, reorganização, adaptabilidade ou transformabilidade que tenha sido usada para estimar e validar $\widehat R$ \cite{Carpenter2001,Walker2004}. O chapéu indica uma \emph{quantidade modelada}, não um estimador estatístico com erro amostral conhecido nem a dimensão emergente integral. A investigação da emergência permanece no horizonte científico do MÉTIS; o resultado numérico expressa somente a hipótese operacional de cada modelo e constitui uma base passível de confronto futuro.
+
+\section{Protocolos analíticos futuros, não implementados nos quatro modelos}
+O exame de robustez de modelos pode registrar diferenças finitas e sensibilidades locais:
+\begin{align}
+D_{\theta_i}(h)&=
+\frac{R(\theta_i+h)-R(\theta_i-h)}{2h},\\
+\Delta_{\mathcal M_1,\mathcal M_2}&=
+R(\mathcal M_1)-R(\mathcal M_2).
+\end{align}
+Para análise de sensibilidade global, requer-se declarar distribuições admissíveis dos parâmetros, dependências, método de amostragem e medida de saída antes de calcular índices de Sobol ou medidas equivalentes \cite{Saltelli2008}. Estas são especificações analíticas de possível investigação, não testes já executados pelo MÉTIS.
+
+\section{Propagação analítica de variações dos dados brutos}
+Em regiões de diferenciabilidade, defina $F(e,d,b;\theta)=R$ para qualquer modelo. O gradiente da saída em relação aos valores censitários provém das derivadas das transformações primárias:
+\begin{align}
+\frac{\partial e}{\partial A}&=-\frac eA,&
+\frac{\partial e}{\partial N}&=\frac1A,&
+\frac{\partial e}{\partial F}&=\frac1A,\\
+\frac{\partial d}{\partial A}&=-\frac dA,&
+\frac{\partial d}{\partial V}&=\frac1A,\\
+\frac{\partial b}{\partial T}&=-\frac bT,&
+\frac{\partial b}{\partial O}&=\frac1T,&
+\frac{\partial b}{\partial C}&=\frac1T.
+\end{align}
+Assim, para a ordem de entrada $\mathbf x=(A,N,F,V,T,O,C)$:
+\begin{equation}
+\nabla_{\mathbf x}R=
+\left(
+-\frac{eF_e+dF_d}{A},
+\frac{F_e}{A},\frac{F_e}{A},\frac{F_d}{A},
+-\frac{bF_b}{T},\frac{F_b}{T},\frac{F_b}{T}
+\right),
+\label{eq:chain}
+\end{equation}
+onde $F_e=\partial F/\partial e$, $F_d=\partial F/\partial d$ e $F_b=\partial F/\partial b$ dependem do modelo. Essa identidade não se aplica sem adaptação nos limites de corte da função $\clip$ nem nas fronteiras inválidas da entrada. Não presume independência estatística entre colunas censitárias.
+
+\begin{longtable}{@{}p{0.16\textwidth}p{0.27\textwidth}p{0.27\textwidth}p{0.21\textwidth}@{}}
+\toprule
+Modelo & $F_e$ & $F_d$ & $F_b$\\\midrule\endfirsthead
+\toprule Modelo & $F_e$ & $F_d$ & $F_b$\\\midrule\endhead
+REF-001 & $P_{\rm ref}+25b$ & $E\,P'_{\rm ref}(d)$ & $25E$\\
+EXP-002 & $100w_e$ & $100w_pk/(d+k)^2$ & $50w_s$\\
+EXP-003 & $P+25b$ & $\big(E+\lambda S/50\big)\,50k/(d+k)^2$ & $25E+\lambda P/2$\\
+EXP-004 & $P+25b$ & $50Ek/(d+k)^2$ & $25E$\\
+\bottomrule
+\end{longtable}
+Para a expressão EXP-003, $F_b=\partial R/\partial b=25E+\lambda P/2$, pois $S=25b$.
+
+\section{Equivalência de escala monetária}
+Para $c>0$:
+\begin{equation}
+H(cd;ck)=H(d;k).
+\end{equation}
+Logo, o quociente produtivo saturante é numericamente invariante à transformação simultânea $d\mapsto cd$ e $k\mapsto ck$. Se $d$ varia nominalmente e $k$ permanece fixo, essa invariância não subsiste. A unidade monetária e a data-base de $k$ são, portanto, parte da identidade de cada experimento e das comparações 2006/2017.
+
+\section{Contrato paramétrico integral proposto para manifestos}
+\begin{lstlisting}
+{
+  "commit": "31d194a759debf2b6eeb24db7fa9223baef2c65f",
+  "modelo": "EPS-EXP-003",
+  "ano_referencia": "2017",
+  "trajetoria": "experimental",
+  "parametros": {
+    "k_produtiva": 1500.0,
+    "q10": 7.27298934926942,
+    "q90": 8.93207610159435,
+    "we": 0.33, "wp": 0.33, "ws": 0.34,
+    "lambda": 0.5, "alpha_dashboard": 1.0
+  },
+  "representacao": "nucleo_cpp_ou_interface_identificada",
+  "hash_entrada_sha256": "PREENCHER_COM_HASH_CALCULADO",
+  "status_cientifico": "indicador_experimental"
+}
+\end{lstlisting}
+Este esquema é \emph{proposta documental}; não corresponde ao manifesto gerado pela CLI no commit estudado. A reprodução do código existente deve usar o formato nativo efetivo, preservando as diferenças como parte da proveniência.
+
+\end{document}

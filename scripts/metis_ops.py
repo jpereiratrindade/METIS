@@ -20,6 +20,13 @@ from decimal import Decimal
 import psycopg
 from psycopg.rows import dict_row
 
+from dpa_service import (
+    DEFAULT_DPA_CONFIG,
+    consultar_descritores_municipios,
+    consultar_regional_dpa,
+    listar_catalogo_dpa,
+)
+
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PUBLIC_API_DIR = os.path.join(REPO_ROOT, "web", "api", "public")
 
@@ -996,6 +1003,30 @@ def _prop_schema_parametros():
     }
 
 
+def op_dpa_catalog(db_url: str, _args: dict, _ctx: dict) -> dict:
+    return json_safe(listar_catalogo_dpa(db_url))
+
+
+def op_dpa_evaluate(db_url: str, args: dict, _ctx: dict) -> dict:
+    ano = int(args.get("ano_referencia", 2017))
+    modelo = args.get("modelo_id", "ALL")
+    codigo = args.get("codigo_ibge")
+    cfg = dict(DEFAULT_DPA_CONFIG)
+    if args.get("parametros"):
+        cfg.update(args["parametros"])
+    return json_safe(consultar_descritores_municipios(db_url, ano=ano, modelo=modelo, cfg=cfg, codigo_ibge=codigo))
+
+
+def op_dpa_regional(db_url: str, args: dict, _ctx: dict) -> dict:
+    rz = args.get("regionalizacao_id", "IBGE_RG_IMEDIATA_2017")
+    ano = int(args.get("ano_referencia", 2017))
+    modelo = args.get("modelo_id", "EPS-EXP-004")
+    cfg = dict(DEFAULT_DPA_CONFIG)
+    if args.get("parametros"):
+        cfg.update(args["parametros"])
+    return json_safe(consultar_regional_dpa(db_url, regionalizacao_id=rz, ano=ano, modelo=modelo, cfg=cfg))
+
+
 OPERATIONS = {
     "capabilities": {
         "description": "Inspeciona versão, modelos disponíveis, anos censitários, frescor do INMET e regras epistêmicas do MÉTIS.",
@@ -1144,6 +1175,40 @@ OPERATIONS = {
             "request_id": {"type": "string", "description": "UUID estável para repetição idempotente segura."},
         },
         "handler": op_propose_investigation_note,
+    },
+    "dpa_catalog": {
+        "description": "Lista catálogo extensível de descritores DPA, deflatores econômicos, regionalizações versionadas e cobertura 2006/2017.",
+        "read_only": True,
+        "idempotent": True,
+        "required": [],
+        "properties": {},
+        "handler": op_dpa_catalog,
+    },
+    "dpa_evaluate": {
+        "description": "Avalia descritores DPA e operador experimental R* (via núcleo C++26) para um município ou para o RS, retornando P, P*, R, R* e Delta_R.",
+        "read_only": True,
+        "idempotent": True,
+        "required": [],
+        "properties": {
+            "codigo_ibge": {"type": "string", "description": "Código IBGE de 7 dígitos (opcional; se omitido, avalia os 497 municípios)."},
+            "ano_referencia": {"type": "integer", "enum": [2006, 2017], "description": "Ano censitário (2006 ou 2017; padrão 2017)."},
+            "modelo_id": {"type": "string", "enum": list(MODELOS_VALIDOS) + ["ALL"], "description": "Modelo EPS ou ALL (padrão ALL)."},
+            "parametros": {"type": "object", "description": "Parâmetros DPA (a_trab, a_tec, a_fis, a_econ_desp, k_trab, k_tec, k_fis, k_econ_desp, base_monetaria, etc.)."},
+        },
+        "handler": op_dpa_evaluate,
+    },
+    "dpa_regional": {
+        "description": "Calcula agregações regionais DPA nos Modos A (distribuição municipal) e B (unidade regional por totais primários).",
+        "read_only": True,
+        "idempotent": True,
+        "required": [],
+        "properties": {
+            "regionalizacao_id": {"type": "string", "description": "ID da regionalização (ex.: IBGE_RG_IMEDIATA_2017, IBGE_RG_INTERMEDIARIA_2017)."},
+            "ano_referencia": {"type": "integer", "enum": [2006, 2017], "description": "Ano censitário (2006 ou 2017)."},
+            "modelo_id": {"type": "string", "enum": list(MODELOS_VALIDOS), "description": "Modelo EPS (padrão EPS-EXP-004)."},
+            "parametros": {"type": "object", "description": "Parâmetros DPA opcionais."},
+        },
+        "handler": op_dpa_regional,
     },
 }
 

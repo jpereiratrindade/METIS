@@ -1,0 +1,121 @@
+{
+  "2006:trab_vp_pessoa": {
+    "calculavel": 495,
+    "ausente": 2
+  },
+  "2006:tec_vp_trator_proxy": {
+    "calculavel": 495,
+    "suprimido": 1,
+    "ausente": 1
+  },
+  "2006:econ_vp_despesa": {
+    "calculavel": 495,
+    "suprimido": 1,
+    "ausente": 1
+  },
+  "2006:econ_vp_area": {
+    "calculavel": 495,
+    "ausente": 2
+  },
+  "2006:fis_soja_t_ha": {
+    "calculavel": 369,
+    "suprimido": 38,
+    "denominador_zero": 89,
+    "ausente": 1
+  },
+  "2006:fis_milho_t_ha": {
+    "calculavel": 481,
+    "denominador_zero": 10,
+    "suprimido": 5,
+    "ausente": 1
+  },
+  "2006:fis_arroz_t_ha": {
+    "calculavel": 238,
+    "suprimido": 110,
+    "denominador_zero": 148,
+    "ausente": 1
+  },
+  "2006:fis_trigo_t_ha": {
+    "denominador_zero": 158,
+    "calculavel": 286,
+    "suprimido": 52,
+    "ausente": 1
+  },
+  "2006:fis_feijao_preto_t_ha": {
+    "suprimido": 12,
+    "calculavel": 464,
+    "denominador_zero": 20,
+    "ausente": 1
+  },
+  "2006:fis_fumo_t_ha": {
+    "denominador_zero": 169,
+    "calculavel": 281,
+    "suprimido": 46,
+    "ausente": 1
+  },
+  "2006:fis_mandioca_t_ha": {
+    "suprimido": 20,
+    "calculavel": 448,
+    "denominador_zero": 28,
+    "ausente": 1
+  },
+  "2006:fis_leite_l_vaca": {
+    "ausente": 497
+  },
+  "2017:trab_vp_pessoa": {
+    "calculavel": 496,
+    "suprimido": 1
+  },
+  "2017:tec_vp_trator_proxy": {
+    "calculavel": 496,
+    "suprimido": 1
+  },
+  "2017:econ_vp_despesa": {
+    "calculavel": 496,
+    "suprimido": 1
+  },
+  "2017:econ_vp_area": {
+    "calculavel": 496,
+    "ausente": 1
+  },
+  "2017:fis_soja_t_ha": {
+    "calculavel": 405,
+    "suprimido": 43,
+    "denominador_zero": 49
+  },
+  "2017:fis_milho_t_ha": {
+    "calculavel": 488,
+    "suprimido": 2,
+    "denominador_zero": 7
+  },
+  "2017:fis_arroz_t_ha": {
+    "calculavel": 181,
+    "suprimido": 127,
+    "denominador_zero": 189
+  },
+  "2017:fis_trigo_t_ha": {
+    "denominador_zero": 168,
+    "calculavel": 275,
+    "suprimido": 54
+  },
+  "2017:fis_feijao_preto_t_ha": {
+    "suprimido": 22,
+    "calculavel": 465,
+    "denominador_zero": 10
+  },
+  "2017:fis_fumo_t_ha": {
+    "denominador_zero": 249,
+    "calculavel": 201,
+    "suprimido": 47
+  },
+  "2017:fis_mandioca_t_ha": {
+    "suprimido": 18,
+    "calculavel": 457,
+    "denominador_zero": 22
+  },
+  "2017:fis_leite_l_vaca": {
+    "calculavel": 494,
+    "suprimido": 2,
+    "ausente": 1
+  }
+}

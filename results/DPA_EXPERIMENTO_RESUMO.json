@@ -1,0 +1,329 @@
+{
+  "cobertura": {
+    "2006:econ_vp_area": {
+      "ausente": 2,
+      "calculavel": 495
+    },
+    "2006:econ_vp_despesa": {
+      "ausente": 1,
+      "calculavel": 495,
+      "suprimido": 1
+    },
+    "2006:fis_arroz_t_ha": {
+      "ausente": 1,
+      "calculavel": 238,
+      "denominador_zero": 148,
+      "suprimido": 110
+    },
+    "2006:fis_feijao_preto_t_ha": {
+      "ausente": 1,
+      "calculavel": 464,
+      "denominador_zero": 20,
+      "suprimido": 12
+    },
+    "2006:fis_fumo_t_ha": {
+      "ausente": 1,
+      "calculavel": 281,
+      "denominador_zero": 169,
+      "suprimido": 46
+    },
+    "2006:fis_leite_l_vaca": {
+      "ausente": 497
+    },
+    "2006:fis_mandioca_t_ha": {
+      "ausente": 1,
+      "calculavel": 448,
+      "denominador_zero": 28,
+      "suprimido": 20
+    },
+    "2006:fis_milho_t_ha": {
+      "ausente": 1,
+      "calculavel": 481,
+      "denominador_zero": 10,
+      "suprimido": 5
+    },
+    "2006:fis_soja_t_ha": {
+      "ausente": 1,
+      "calculavel": 369,
+      "denominador_zero": 89,
+      "suprimido": 38
+    },
+    "2006:fis_trigo_t_ha": {
+      "ausente": 1,
+      "calculavel": 286,
+      "denominador_zero": 158,
+      "suprimido": 52
+    },
+    "2006:tec_vp_trator_proxy": {
+      "ausente": 1,
+      "calculavel": 495,
+      "suprimido": 1
+    },
+    "2006:trab_vp_pessoa": {
+      "ausente": 2,
+      "calculavel": 495
+    },
+    "2017:econ_vp_area": {
+      "ausente": 1,
+      "calculavel": 496
+    },
+    "2017:econ_vp_despesa": {
+      "calculavel": 496,
+      "suprimido": 1
+    },
+    "2017:fis_arroz_t_ha": {
+      "calculavel": 181,
+      "denominador_zero": 189,
+      "suprimido": 127
+    },
+    "2017:fis_feijao_preto_t_ha": {
+      "calculavel": 465,
+      "denominador_zero": 10,
+      "suprimido": 22
+    },
+    "2017:fis_fumo_t_ha": {
+      "calculavel": 201,
+      "denominador_zero": 249,
+      "suprimido": 47
+    },
+    "2017:fis_leite_l_vaca": {
+      "ausente": 1,
+      "calculavel": 494,
+      "suprimido": 2
+    },
+    "2017:fis_mandioca_t_ha": {
+      "calculavel": 457,
+      "denominador_zero": 22,
+      "suprimido": 18
+    },
+    "2017:fis_milho_t_ha": {
+      "calculavel": 488,
+      "denominador_zero": 7,
+      "suprimido": 2
+    },
+    "2017:fis_soja_t_ha": {
+      "calculavel": 405,
+      "denominador_zero": 49,
+      "suprimido": 43
+    },
+    "2017:fis_trigo_t_ha": {
+      "calculavel": 275,
+      "denominador_zero": 168,
+      "suprimido": 54
+    },
+    "2017:tec_vp_trator_proxy": {
+      "calculavel": 496,
+      "suprimido": 1
+    },
+    "2017:trab_vp_pessoa": {
+      "calculavel": 496,
+      "suprimido": 1
+    }
+  },
+  "2017_ativos": 402,
+  "2017_indisponiveis": 90,
+  "2006_ativos": 369,
+  "2006_indisponiveis": 124,
+  "exemplo_bage_2017": {
+    "codigo_ibge": "4301602",
+    "municipio": "Bagé",
+    "ano_referencia": 2017,
+    "descritores": {
+      "trabalho": {
+        "descritor_id": "trab_vp_pessoa",
+        "valor": 104899.3399339934,
+        "valor_nominal": 104899.3399339934,
+        "valor_real": 104899.3399339934,
+        "numerador_bruto": 444983000.0,
+        "denominador_bruto": 4242.0,
+        "estado_validade": "calculavel",
+        "eh_proxy": true
+      },
+      "tecnologica": {
+        "descritor_id": "tec_vp_trator_proxy",
+        "valor": 381632.07547169813,
+        "valor_nominal": 381632.07547169813,
+        "valor_real": 381632.07547169813,
+        "numerador_bruto": 444983000.0,
+        "denominador_bruto": 1166.0,
+        "estado_validade": "calculavel",
+        "eh_proxy": true
+      },
+      "fisica": {
+        "descritor_id": "fis_soja_t_ha",
+        "valor": 3.016579512748794,
+        "valor_nominal": 3.016579512748794,
+        "valor_real": 3.016579512748794,
+        "numerador_bruto": 148832.0,
+        "denominador_bruto": 49338.0,
+        "estado_validade": "calculavel",
+        "eh_proxy": false
+      },
+      "econ_despesa": {
+        "descritor_id": "econ_vp_despesa",
+        "valor": 1.4463372142156001,
+        "valor_nominal": 1.4463372142156001,
+        "valor_real": 1.4463372142156001,
+        "numerador_bruto": 444983000.0,
+        "denominador_bruto": 307662000.0,
+        "estado_validade": "calculavel",
+        "eh_proxy": false
+      },
+      "econ_terra": {
+        "descritor_id": "econ_vp_area",
+        "valor": 1217.703624243353,
+        "valor_nominal": 1217.703624243353,
+        "valor_real": 1217.703624243353,
+        "numerador_bruto": 444983000.0,
+        "denominador_bruto": 365428.0,
+        "estado_validade": "calculavel",
+        "eh_proxy": false
+      }
+    },
+    "avaliacao": {
+      "codigo_ibge": "4301602",
+      "municipio": "Bagé",
+      "ano_referencia": "2017",
+      "modelo": "EPS-EXP-004",
+      "versao_operador": "DPA-OP-001/0.1.0",
+      "status": "experimental",
+      "status_dpa": "experimental_dpa",
+      "densidade_monetaria_ha": 1217.70362424335,
+      "ecologica_indice": 0.585923902930263,
+      "ecologica": 1.08592390293026,
+      "produtiva": 22.4031718061674,
+      "social": 19.4764862466726,
+      "resiliencia": 45.4781217261248,
+      "p_experimental": 23.739507994697,
+      "r_experimental": 46.9292811355998,
+      "delta_r": 1.45115940947498
+    }
+  },
+  "exemplo_regiao_imediata_bage_2017": {
+    "regiao_id": "430010",
+    "regiao_nome": "Bagé",
+    "total_municipios": 7,
+    "modo_a_distribuicao_municipal": {
+      "cobertura_r": "7/7",
+      "resiliencia": {
+        "n": 7,
+        "min": 40.0151543989526,
+        "p25": 44.5926781197484,
+        "mediana": 45.4781217261248,
+        "media": 46.46745628766517,
+        "p75": 45.9820223410666,
+        "max": 54.5026029745399
+      },
+      "r_experimental": {
+        "n": 7,
+        "min": 42.8601604045328,
+        "p25": 43.0823479497427,
+        "mediana": 46.9292811355998,
+        "media": 47.14701466714206,
+        "p75": 47.7602732493463,
+        "max": 53.9240272148719
+      },
+      "delta_r": {
+        "n": 7,
+        "min": -1.51033017000563,
+        "p25": -0.578575759667991,
+        "mediana": 1.00687787986656,
+        "media": 0.6795583794769033,
+        "p75": 1.45115940947498,
+        "max": 2.84500600558025
+      },
+      "descritores": {
+        "trabalho": {
+          "cobertura": "7/7",
+          "n": 7,
+          "min": 29258.625954198473,
+          "p25": 30623.787976729152,
+          "mediana": 71772.90181020297,
+          "media": 83624.33770782225,
+          "p75": 104899.3399339934,
+          "max": 175995.01897533206
+        },
+        "tecnologica": {
+          "cobertura": "7/7",
+          "n": 7,
+          "min": 143343.41906202724,
+          "p25": 238957.6059850374,
+          "mediana": 342027.7008310249,
+          "media": 319494.25581740483,
+          "p75": 367533.7078651685,
+          "max": 439310.2427471877
+        },
+        "fisica": {
+          "cobertura": "7/7",
+          "n": 7,
+          "min": 2.799638663053297,
+          "p25": 2.845372924124171,
+          "mediana": 2.909585903654808,
+          "media": 2.9040640928878863,
+          "p75": 2.9328887427793173,
+          "max": 3.016579512748794
+        },
+        "econ_despesa": {
+          "cobertura": "7/7",
+          "n": 7,
+          "min": 1.4463372142156001,
+          "p25": 1.5227101754905226,
+          "mediana": 1.5607498188047704,
+          "media": 1.6013825965833968,
+          "p75": 1.6272666218938885,
+          "max": 1.7572919735679111
+        },
+        "econ_terra": {
+          "cobertura": "7/7",
+          "n": 7,
+          "min": 472.9358228329163,
+          "p25": 970.947705870567,
+          "mediana": 1379.4458922357942,
+          "media": 1296.0369903939752,
+          "p75": 1579.4251875313971,
+          "max": 1771.5209074387062
+        }
+      }
+    },
+    "modo_b_unidade_regional": {
+      "nota_metodologica": "Calculado por totais primários agregados (D_reg = soma(X_m)/soma(Y_m)); nunca média simples das razões.",
+      "descritores": {
+        "trabalho": {
+          "valor": 90195.16051748922,
+          "cobertura": "7/7",
+          "parcial": false
+        },
+        "tecnologica": {
+          "valor": 348071.9304733728,
+          "cobertura": "7/7",
+          "parcial": false
+        },
+        "fisica": {
+          "valor": 2.9296586796894215,
+          "cobertura": "7/7",
+          "parcial": false
+        },
+        "econ_despesa": {
+          "valor": 1.6251099667186104,
+          "cobertura": "7/7",
+          "parcial": false
+        },
+        "econ_terra": {
+          "valor": 1292.693881110837,
+          "cobertura": "7/7",
+          "parcial": false
+        }
+      },
+      "eps": {
+        "status": "experimental_dpa",
+        "cobertura_eps": "7/7",
+        "parcial": false,
+        "resiliencia_regiao": 48.6407725996542,
+        "r_experimental_regiao": 49.4714718386036,
+        "delta_r_regiao": 0.830699238949343,
+        "produtiva_regiao": 23.1442101451636,
+        "p_experimental_regiao": 23.9401989202206
+      }
+    }
+  }
+}

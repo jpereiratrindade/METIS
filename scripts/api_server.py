@@ -25,6 +25,12 @@ if SCRIPTS_DIR not in sys.path:
 sys.path.insert(0, os.path.join(SCRIPTS_DIR, "conectores"))
 from metis_mcp import MAX_INPUT_BYTES, MCPHTTPDispatcher, check_mcp_http_auth  # noqa: E402
 from metis_ops import catalog as mcp_catalog  # noqa: E402
+from dpa_service import (  # noqa: E402
+    DEFAULT_DPA_CONFIG,
+    consultar_descritores_municipios,
+    consultar_regional_dpa,
+    listar_catalogo_dpa,
+)
 from sincronizar_inmet import sincronizar_inmet  # noqa: E402
 
 DB_URL = os.environ.get("DATABASE_URL", "postgresql://metis:metis@127.0.0.1:5432/metis")
@@ -405,9 +411,44 @@ class MetisHandler(SimpleHTTPRequestHandler):
                     WHERE a.codigo=%s ORDER BY v.observado_em DESC
                 """, (codigo,))
                 return self._json(200, {"codigo": codigo, "versoes": rows})
+            if parsed.path == "/api/v1/dpa/catalogo":
+                return self._json(200, listar_catalogo_dpa(DB_URL))
+            if parsed.path == "/api/v1/dpa/municipios":
+                qs = parse_qs(parsed.query)
+                cfg = self._dpa_cfg_from_qs(qs)
+                ano = int(qs.get("ano", ["2017"])[0])
+                modelo = qs.get("modelo", ["EPS-EXP-004"])[0]
+                ibge = qs.get("codigo_ibge", [None])[0]
+                return self._json(200, consultar_descritores_municipios(DB_URL, ano=ano, modelo=modelo, cfg=cfg, codigo_ibge=ibge))
+            if parsed.path == "/api/v1/dpa/regionais":
+                qs = parse_qs(parsed.query)
+                cfg = self._dpa_cfg_from_qs(qs)
+                rz = qs.get("regionalizacao_id", ["IBGE_RG_IMEDIATA_2017"])[0]
+                ano = int(qs.get("ano", ["2017"])[0])
+                modelo = qs.get("modelo", ["EPS-EXP-004"])[0]
+                return self._json(200, consultar_regional_dpa(DB_URL, regionalizacao_id=rz, ano=ano, modelo=modelo, cfg=cfg))
+            if parsed.path.startswith("/api/v1/dpa/municipios/") and parsed.path.endswith("/dossie"):
+                ibge = parsed.path.split("/")[-2]
+                if len(ibge) != 7 or not ibge.isdigit():
+                    return self._json(400, {"erro": "codigo_ibge inválido"})
+                qs = parse_qs(parsed.query)
+                cfg = self._dpa_cfg_from_qs(qs)
+                d2017 = consultar_descritores_municipios(DB_URL, ano=2017, modelo="ALL", cfg=cfg, codigo_ibge=ibge)
+                d2006 = consultar_descritores_municipios(DB_URL, ano=2006, modelo="ALL", cfg=cfg, codigo_ibge=ibge)
+                return self._json(200, {"codigo_ibge": ibge, "2017": d2017["municipios"][0] if d2017["municipios"] else None, "2006": d2006["municipios"][0] if d2006["municipios"] else None})
         except (psycopg.Error, ValueError) as exc:
             return self._json(503, {"erro": "API temporariamente indisponível", "detalhe": str(exc)})
         return super().do_GET()
+
+    def _dpa_cfg_from_qs(self, qs):
+        cfg = dict(DEFAULT_DPA_CONFIG)
+        for key in ("trab_id", "tec_id", "fis_id", "econ_desp_id", "econ_terra_id", "base_monetaria"):
+            if key in qs and qs[key]:
+                cfg[key] = qs[key][0]
+        for key in ("a_trab", "a_tec", "a_fis", "a_econ_desp", "a_econ_terra", "k_trab", "k_tec", "k_fis", "k_econ_desp", "k_econ_terra", "k_produtiva", "we", "wp", "ws", "lambda_interativo"):
+            if key in qs and qs[key]:
+                cfg[key] = float(qs[key][0])
+        return cfg
 
     def do_POST(self):
         path = urlparse(self.path).path

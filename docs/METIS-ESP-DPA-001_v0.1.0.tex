@@ -1,0 +1,406 @@
+\documentclass[11pt,a4paper,oneside]{article}
+\usepackage[brazil]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,tabularx,multirow}
+\usepackage{seqsplit,xurl}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{siunitx}
+\usepackage{needspace}
+\geometry{margin=2.45cm,headheight=14pt}
+\definecolor{azul}{HTML}{173D59}
+\definecolor{cinza}{HTML}{4C5962}
+\definecolor{azulclaro}{HTML}{E9EFF3}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,pdftitle={MÉTIS - Descritores da produtividade agroterritorial},pdfauthor={MÉTIS - documento técnico em revisão}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\hashid}[1]{{\ttfamily\footnotesize\seqsplit{#1}}}
+\newcommand{\Rmod}{\mathcal{R}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\ind}{\mathbb{I}}
+\DeclareMathOperator{\lnp}{log1p}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{nosep,topsep=3pt,leftmargin=1.4em}
+\setlist[enumerate]{nosep,topsep=3pt,leftmargin=1.8em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{black} MÉTIS \textbar\ Descritores da produtividade}
+\fancyhead[R]{\small\color{black} METIS-ESP-DPA-001}
+\fancyfoot[L]{\small\color{black} v0.1.0 \textbar\ 27/11/2026 \textbar\ Minuta}
+\fancyfoot[R]{\small\color{black}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\lstdefinestyle{metis}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{azulclaro},
+  frame=single,
+  framesep=5pt,
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{black},
+  xleftmargin=15pt,
+  tabsize=2,
+  columns=fullflexible,
+  showstringspaces=false
+}
+\lstset{style=metis}
+\setlength{\emergencystretch}{2em}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\begin{document}
+\begin{titlepage}
+\color{black}
+\vspace*{1.65cm}
+{\large MÉTIS \par}
+\vspace{0.5cm}
+\rule{\textwidth}{1.4pt}
+\vspace{0.8cm}
+{\Huge\bfseries Descritores da produtividade\\[0.18cm] agroterritorial\par}
+\vspace{0.5cm}
+{\Large Trabalho, tecnologia, economia e produção física nos modelos EPS\par}
+\vspace{0.35cm}
+{\normalsize Fundamentação, operações matemáticas e hipóteses de investigação\par}
+\vspace{0.8cm}
+\rule{\textwidth}{0.4pt}
+\vspace{0.85cm}
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}X@{}}
+\textbf{Identificador} & METIS-ESP-DPA-001 (provisório)\\
+\textbf{Edição} & v0.1.0 --- minuta não homologada\\
+\textbf{Data} & 27 de novembro de 2026\\
+\textbf{Documento matriz} & METIS-ESP-MOD-001, v0.3.2, 23/11/2026\\
+\textbf{Referência de código} & \code{jpereiratrindade/METIS}\\
+\textbf{Commit da matriz} & \hashid{31d194a759debf2b6eeb24db7fa9223baef2c65f} (não reauditado)\\
+\textbf{Natureza} & Estudo técnico-científico exploratório complementar\\
+\textbf{Estado da evidência} & Especificação fornecida, referências metodológicas, deduções e exemplo sintético; novos dados não auditados\\
+\textbf{Integração} & Candidata à futura incorporação ao documento matriz
+\end{tabularx}
+\vfill
+{\large Documento técnico-científico para revisão e consolidação\par}
+{\small Esta edição não altera os quatro modelos EPS nem a especificação principal. As novas equações e operações são propostas, não implementação homologada.\par}
+\end{titlepage}
+\section*{Controle documental}
+\begin{tabularx}{\textwidth}{@{}p{.16\textwidth}p{.20\textwidth}X@{}}
+\toprule Versão & Data & Escopo \\\midrule
+v0.1.0 & 27/11/2026 & Primeira consolidação da discussão sobre os quatro descritores; relação com EPS, domínios, hipóteses, requisitos de dados e protocolo experimental.\\\bottomrule
+\end{tabularx}
+
+\textbf{Arquivo matriz recebido:} \nolinkurl{METIS-ESP-MOD-001_v0.3.2(3).tex}.\par
+\textbf{SHA-256 do arquivo matriz:} \hashid{8c924916d07f19ff7be305176a8117ea40cfcab5bc8e0a595ad6b354b8c63971}.
+
+\textbf{Origem da proposição:} discussão no projeto MÉTIS sobre inclusão de produtividade do trabalho, tecnológica, econômica e física nos modelos EPS. O identificador e a denominação DPA são escolhas editoriais provisórias. O texto toma a matriz como referência documental; não certifica o estado atual do repositório, banco ou serviço MCP.
+
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+% INÍCIO DO BLOCO CANDIDATO À INCORPORAÇÃO (rótulos exclusivos dpa:)
+\section{Objeto, estatuto e questão científica}
+Este estudo decorre da proposição de investigar quatro descritores da produtividade agroterritorial no MÉTIS: produtividade do trabalho, tecnológica, econômica e física. Constitui um aprofundamento da especificação \code{METIS-ESP-MOD-001}, v0.3.2 \cite{DPA-MOD}, e não uma revisão da implementação. A questão central é se as diferentes expressões da produtividade, suas relações e suas trajetórias oferecem informações úteis para compreender as dimensões constitutivas ecológica ($\mathsf E$), produtiva ($\mathsf P$) e social ($\mathsf S$).
+
+A hipótese de longo alcance do MÉTIS distingue essas dimensões da possível emergência de uma quarta dimensão, $\mathsf R$. O indicador $\widehat R$ calculado nos modelos EPS é uma quantidade paramétrica; nem o aumento da produtividade nem o aumento de $\widehat R$ demonstram a ocorrência de resiliência emergente. A sustentação ou reorganização de funções diante de perturbações exige evidências próprias \cite{DPA-Carpenter,DPA-Walker}.
+
+\textbf{Estatutos utilizados nesta nota:} documentado na especificação de referência (não reauditado no código); dedução algébrica; proposta operacional; hipótese científica em aberto; exemplo sintético. Não houve aquisição de novos microdados, alteração do software ou calibração empírica nesta edição. A expressão ``descritores da produtividade agroterritorial'' (DPA) é uma denominação provisória para o conjunto de propriedades investigáveis, não um novo indicador agregado nem um novo modelo homologado.
+
+\section{O que os modelos EPS já representam}
+\label{dpa:base}
+Sejam $m$ um município e $t\in\{2006,2017\}$ o período censitário. O vetor observado da especificação vigente é
+\begin{equation}
+\mathbf x_{m,t}=(A,N,F,V,T,O,C)_{m,t},
+\label{dpa:x}
+\end{equation}
+em que $A$ é a área dos estabelecimentos (ha), $N$ a área de pastagens naturais (ha), $F$ a área de matas e florestas naturais (ha), $V$ o valor da produção (R\$ correntes), $T$ o total de estabelecimentos, $O$ o número de estabelecimentos com orientação técnica e $C$ o número de estabelecimentos com produtor associado. Preservam-se as letras e o significado dos campos originais.
+\begin{align}
+d&=V/A &&[\mathrm{R\$/ha}],\label{dpa:d}\\
+e&=\clip((N+F)/A,0,1) &&[0,1],\\
+b&=(O+C)/T &&[0,2].
+\end{align}
+A primeira operação já é uma medida monetária de produção por hectare de área total dos estabelecimentos. Requer $A>0$ e valor $V$ válido e não negativo. Não é rendimento físico por área colhida, lucro por hectare ou valor adicionado por hectare. A segunda representa a fração de áreas naturais segundo a classificação censitária; a terceira agrega duas proporções institucionais e pode contar um mesmo estabelecimento em ambas. Não são medidas diretas de integridade ecológica ou bem-estar social. O cálculo de $b$ exige $T>0$.
+
+\begin{table}[H]
+\centering\small
+\caption{Correspondência entre os quatro modelos e o descritor já utilizado.}
+\begin{tabularx}{\textwidth}{@{}p{.25\textwidth}p{.27\textwidth}X@{}}
+\toprule
+Modelo & Composição de $\widehat R$ & Componente P documentado\\\midrule
+\code{EPS-REF-001} & $E(P+S)$ & $50g_{\rm ref}(d;q_{10},q_{90})$\\
+\code{EPS-EXP-002} & $w_e E+w_pP+w_s S$ & $100d/(d+k)$\\
+\code{EPS-EXP-003} & $E(P+S)+\lambda PS/50$ & $50d/(d+k)$\\
+\code{EPS-EXP-004} & $E(P+S)$ & $50d/(d+k)$\\\bottomrule
+\end{tabularx}
+\label{dpa:modelos}
+\end{table}
+No REF-001, $g_{\rm ref}$ é a transformação por percentis do logaritmo $\ell(d)=\ln(1+d/d_0)$, com $d_0=1$ R\$/ha. Para $q_{90}>q_{10}$, $g_{\rm ref}=\clip((\ell(d)-q_{10})/(q_{90}-q_{10}),0,1)$; caso contrário, vale zero conforme a especificação. Nos experimentais, $k>0$ tem unidade R\$/ha e é o ponto de meia-saturação. No EXP-002, $E=100e$ e $S=50b$; nos demais, $E=1/2+e$ e $S=25b$. Os pesos $w_e,w_p,w_s$ e o acoplamento $\lambda$ são parâmetros das respectivas hipóteses, não contribuições causais estimadas. A notação $E,P,S$ nesta tabela é específica de cada modelo.
+
+\textbf{Consequência:} a produtividade econômica (na acepção limitada de densidade monetária da produção) não é uma variável inédita. É o único insumo direto de P nos quatro modelos documentados. Acrescentar $V/A$ como um quinto fator independente de R duplicaria uma informação já utilizada. A inclusão de novos descritores deve começar pela explicitação dessa dependência, não por uma soma automática de termos.
+
+\section{Fundamentação e definição dos descritores}
+Produtividade relaciona produto e insumos empregados. A literatura distingue medidas parciais (por exemplo, trabalho, terra e capital) e medidas multifatoriais, que requerem agregação coerente de produtos e fatores \cite{DPA-OECD,DPA-USDA}. As quatro categorias propostas organizam perguntas complementares, não uma taxonomia ortogonal: trabalho e capital qualificam o denominador; física e econômica qualificam, frequentemente, o numerador ou a natureza da relação. Um mesmo indicador pode pertencer a mais de uma categoria. Essa sobreposição deve ser registrada.
+
+\subsection{Notação ampliada e requisitos}
+Além das variáveis da Eq.~\eqref{dpa:x}, propõem-se as grandezas abaixo. Nenhuma é declarada disponível no banco atual sem inspeção específica. O símbolo $C$ permanece reservado à associação; $k$ mantém a função paramétrica original.
+\begin{longtable}{@{}p{.13\textwidth}p{.56\textwidth}p{.22\textwidth}@{}}
+\toprule Símbolo & Definição & Unidade típica\\\midrule\endfirsthead
+\toprule Símbolo & Definição & Unidade típica\\\midrule\endhead
+$L$ & Pessoas ocupadas no recorte de referência & pessoas\\
+$H_L$ & Horas trabalhadas no período & horas\\
+$K_s$ & Fluxo de serviços de capital produtivo, em medida real compatível & unidade de serviço ou R\$ reais\\
+$M$ & Estoque de tratores (proxy estrutural) & unidades\\
+$J$ & Estabelecimentos com determinada tecnologia & estabelecimentos\\
+$G$ & Despesas produtivas de escopo declarado & R\$\\
+$CI$ & Consumo intermediário compatível com $V$ & R\$\\
+$VA$ & Valor adicionado bruto, se mensurável no mesmo escopo & R\$\\
+$Q_i$ & Quantidade produzida do produto $i$ & kg, litros etc.\\
+$p_i$ & Preço unitário implícito ou observado do produto $i$ & R\$/unidade\\
+$A_i$ & Área produtiva compatível com $Q_i$ (ex.: área colhida) & ha\\
+$B_i$ & Efetivo animal compatível com o produto e período & cabeças\\
+$U_i$ & Quantidade de determinado insumo físico & unidade do insumo\\
+$V^*$ & Valor em preços de uma base declarada & R\$ da base\\
+\bottomrule
+\end{longtable}
+Os índices $m,t$ são omitidos nas operações locais para facilitar a leitura. O subscrito $i$ identifica atividade/produto e deve ser mantido na persistência. Todos os quocientes exigem denominador estritamente positivo, numerador conhecido e unidades, população e período compatíveis; valores ausentes não equivalem a zero.
+
+\subsection{Produtividade do trabalho}
+\textbf{Pergunta:} quanto produto ou valor é gerado em relação ao trabalho empregado? A aproximação inicial, caso exista pessoal ocupado, é
+\begin{equation}
+D_{\rm trab}^{(L)}=\frac{V^*}{L}\quad[\mathrm{R\$\ da\ base/pessoa}],\qquad L>0.
+\label{dpa:trab}
+\end{equation}
+Quando houver horas efetivamente trabalhadas, a medida preferível para intensidade do trabalho é $D_{\rm trab}^{(H)}=V^*/H_L$, em R\$ da base por hora; alternativamente, $VA^*/H_L$ mede valor adicionado por hora, e $Q_i/H_{L,i}$ é uma produtividade física do trabalho por atividade. A observação de pessoal ocupado em uma data não equivale a volume anual de trabalho: $V^*/L$ deve ser rotulado como proxy. Usar o mesmo recorte de trabalhadores familiares, permanentes, temporários e demais categorias nos dois períodos. Uma elevação pode decorrer de redução de pessoal, mecanização, mudança de composição, preços ou maior produção; não implica melhores salários, condições laborais ou reprodução social.
+
+\subsection{Produtividade tecnológica}
+\textbf{Pergunta:} qual produto é obtido em relação aos serviços de capital ou aos recursos tecnológicos efetivamente empregados? A medida candidata é
+\begin{equation}
+D_{\rm tec}^{(K)}=\frac{V^*}{K_s},\qquad K_s>0.
+\label{dpa:tec}
+\end{equation}
+A unidade depende de como $K_s$ é construído; se o denominador for horas-máquina, o resultado é R\$ por hora-máquina; se for valor real de serviços de capital, é uma razão em bases monetárias compatíveis. Não se presume que tais fluxos estejam disponíveis no Censo. Serviços de capital não são o estoque físico nem o valor patrimonial dos bens \cite{DPA-Capital}. A expressão não identifica por si só efeito causal da tecnologia, inovação ou produtividade total dos fatores.
+
+Para uma etapa exploratória, podem-se registrar $M/A$ (tratores/ha), $J/T$ (fração de estabelecimentos com tecnologia) e $V^*/M$ (R\$ por trator, somente para $M>0$ e com a ressalva de que a produção municipal não é atribuível exclusivamente a tratores). São intensidade, adoção e razão monetária por unidade de estoque, respectivamente; as duas primeiras não são produtividades e a última não mede serviços de capital. Assistência técnica $O/T$ é indicador de acesso, já parcialmente utilizado em $b$; não deve ser promovida automaticamente a produtividade tecnológica. Irrigação, energia, insumos adquiridos, manutenção, crédito e infraestrutura podem descrever dependências, com estatuto e fonte próprios. Ausência de trator não é ausência de tecnologia; não ter dados de $K_s$ implica descritor indisponível, não produtividade nula.
+
+\subsection{Produtividade econômica}
+\textbf{Pergunta:} quanto valor é gerado em relação à base territorial e aos recursos econômicos empregados? Três operações são candidatas, com semânticas distintas:
+\begin{align}
+D_{\rm econ}^{(A)}&=\frac{V^*}{A} &&[\mathrm{R\$\ da\ base/ha}],\label{dpa:econ}\\
+D_{\rm econ}^{(G)}&=\frac{V}{G} &&[\mathrm{R\$/R\$}],\quad G>0,\\
+D_{\rm econ}^{(VA)}&=\frac{VA^*}{A} &&[\mathrm{R\$\ da\ base/ha}].
+\end{align}
+A primeira coincide com $d$ quando $V^*=V$; quando os preços forem ajustados, muda a base monetária, não o conceito subjacente. A segunda representa valor bruto da produção por unidade de despesa declarada; exige correspondência de período e cobertura e não é rentabilidade, receita de venda nem lucro. A terceira usa valor adicionado, calculável como $VA=V-CI$ apenas se $V$ representar o produto total pertinente e $CI$ o consumo intermediário correspondente. Despesas totais não substituem automaticamente consumo intermediário. Valores adicionados negativos, quando válidos, não devem ser truncados. O cálculo de margens, renda ou retorno do capital requer definições e insumos adicionais (remuneração do trabalho, depreciação e outros custos pertinentes).
+
+\subsection{Produtividade física}
+\textbf{Pergunta:} quanto produto material é gerado por unidade do recurso físico pertinente? Exemplos de operações:
+\begin{align}
+D_{{\rm fis},i}^{(A)}&=Q_i/A_i &&[\mathrm{kg/ha}\ \text{ou equivalente}],\label{dpa:fis}\\
+D_{{\rm fis},i}^{(B)}&=Q_i/B_i &&[\text{litros/cabeça}\ \text{ou equivalente}],\\
+D_{{\rm fis},i}^{(U)}&=Q_i/U_i &&[\text{unidade de produto/insumo}].
+\end{align}
+Para lavouras, distinguir área colhida, plantada e área total; para leite, especificar vacas ordenhadas e período de produção; para carne, distinguir produção de peso vivo, ganho de peso, abate, estoque e animais comercializados. No sistema pecuário campestre, kg de peso vivo produzidos por hectare de área pastoril e por ano seria uma medida interessante, mas exige definição e dados de fluxo, não apenas efetivo do rebanho. Sem área ou denominador compatível, a quantidade produzida deve ser preservada como observação, não transformada em rendimento. Somar litros de leite, kg de grãos e kg de carne não gera produto físico territorial interpretável. Agregações por energia, matéria seca ou índices de volume a preços constantes são hipóteses com unidade, pesos e fronteiras explícitos, não conversões neutras.
+
+\section{Relações, dependências e risco de dupla representação}
+\subsection{Identidades entre descritores}
+Para uma atividade homogênea, com $V_i=p_i Q_i$ e mesma área $A_i$, obtém-se
+\begin{equation}
+\frac{V_i}{A_i}=p_i\frac{Q_i}{A_i}.
+\label{dpa:ident1}
+\end{equation}
+Se $V=\sum_i V_i$ representar uma decomposição completa e não duplicada do valor da produção, com $A$ e $A_i$ positivos,
+\begin{equation}
+\frac{V}{A}=\sum_i p_i\frac{Q_i}{A_i}\frac{A_i}{A}.
+\label{dpa:ident2}
+\end{equation}
+A identidade é algébrica; $A_i/A$ não precisa somar um quando há consórcios, safras sucessivas ou áreas sobrepostas. Atividades sem área própria exigem tratamento separado. O valor monetário por hectare combina preços, rendimentos e composição produtiva; não isola produtividade física.
+
+Com o mesmo numerador e base temporal, $A,L>0$ e $V>0$, a produtividade monetária do trabalho também se relaciona com a densidade produtiva:
+\begin{equation}
+\frac{V}{L}=\frac{V}{A}\frac{A}{L},\qquad
+\frac{V/L}{V/A}=\frac{A}{L}.
+\label{dpa:ident3}
+\end{equation}
+Assim, uma mudança em $V$ incide em ambos os descritores. Se uma formulação experimental os multiplicasse diretamente, antes de normalização, produziria $(V/A)(V/L)=V^2/(AL)$, com elasticidade dois em relação a $V$, mantendo os denominadores fixos. Isso não é erro algébrico, mas uma hipótese forte sobre ponderação e escala que precisa ser justificada. A mesma questão se aplica a $V/G$ e $V/K_s$.
+
+Há ainda acoplamento por denominadores: $A$ participa de $d$ e $e$, e $O$ participa de $b$ e de uma possível medida de acesso tecnológico. A reutilização de uma variável não é sempre indevida; o problema é tratá-la como evidência independente, ocultando dependências ou atribuindo repetidamente o mesmo efeito sem hipótese explícita.
+
+\subsection{Sensibilidade e decomposição temporal}
+Para grandezas positivas e comparáveis nos dois períodos, seja $\Delta\ln X=\ln(X_1/X_0)$. Então
+\begin{align}
+\Delta\ln(V/A)&=\Delta\ln V-\Delta\ln A,\\
+\Delta\ln(V/L)&=\Delta\ln V-\Delta\ln L,\\
+\Delta\ln(V_i/A_i)&=\Delta\ln p_i+\Delta\ln(Q_i/A_i).
+\end{align}
+Essas decomposições identificam contribuições aritméticas e ajudam a distinguir mudança do numerador, denominador e preço, sem estabelecer causalidade. Se algum valor for zero ou negativo, a decomposição logarítmica não é definida; usar diferenças absolutas e explicitar transições de estado.
+
+O exame de redundância deve combinar a proveniência das variáveis, identidades algébricas, análise de sensibilidade e, quando houver observações suficientes, dependência estatística. Para um descritor $D=V/A$, $\partial D/\partial V=1/A$ e $\partial D/\partial A=-V/A^2$. O gradiente de uma hipótese ampliada deve propagar conjuntamente efeitos de variáveis compartilhadas. Não inferir independência de uma correlação baixa, nem estimar uma matriz robusta de correlações temporais com apenas dois censos de um município.
+
+\section{Articulação com as dimensões constitutivas}
+\begin{table}[H]\small\centering
+\caption{Matriz de questões investigáveis, não mapa de causalidades demonstradas.}
+\begin{tabularx}{\textwidth}{@{}p{.16\textwidth}XXX@{}}
+\toprule Descritor & Ecológica ($\mathsf E$) & Produtiva ($\mathsf P$) & Social ($\mathsf S$)\\\midrule
+Trabalho & Manejo e demanda de trabalho por sistema & Produto por trabalho & Ocupação, organização, condições laborais\\
+Tecnológica & Uso de recursos e pressões ambientais & Eficiência do capital e operações & Acesso, autonomia e dependências\\
+Econômica & Dependência de base natural e insumos & Geração de valor e despesas & Distribuição de renda e reprodução social\\
+Física & Processos biofísicos e uso de recursos & Rendimento e composição produtiva & Disponibilidade e destinação da produção\\\bottomrule
+\end{tabularx}
+\end{table}
+A relação de cada descritor com uma dimensão deve ser tratada como hipótese contextual. A elevação de kg/ha pode decorrer tanto de melhorias de manejo quanto de intensificação com pressão ambiental; uma elevação de valor por trabalhador pode coexistir com redução da ocupação. Nem toda relação é monotônica e nem toda elevação é desejável. A matriz não propõe usar cada descritor três vezes na equação.
+
+\section{Arquitetura matemática experimental}
+\subsection{Perfil descritivo antes de um escalar}
+\begin{equation}
+\mathbf D_{m,t}=(\mathbf D_{\rm trab},\mathbf D_{\rm tec},\mathbf D_{\rm econ},\mathbf D_{\rm fis})_{m,t}.
+\label{dpa:vector}
+\end{equation}
+Cada componente é um subvetor, potencialmente de dimensão variável por atividade. As unidades originais, estado do dado, proveniência e regra de cálculo acompanham cada elemento. Medidas de estrutura e dependência podem compor um bloco contextual separado $\mathbf Z_{m,t}$, sem confundi-las com produtividades. Não é um vetor euclidiano pronto para cálculo de distância, norma ou média: para isso seriam necessárias escalas e justificativas de agregação.
+
+\subsection{Hipóteses de conexão com EPS}
+\begin{longtable}{@{}p{.1\textwidth}p{.42\textwidth}p{.38\textwidth}@{}}
+\toprule Hipótese & Operação proposta & Critério de investigação\\\midrule\endfirsthead
+\toprule Hipótese & Operação proposta & Critério de investigação\\\midrule\endhead
+H0 & Exibir $\mathbf D$ ao lado de EPS, sem alteração de P ou R. & Aumentar interpretabilidade e preservar exatamente a saída de referência.\\
+H1 & Reformular P a partir de descritores selecionados. & Identificar a influência de cada variável e comparar no mesmo município/ano.\\
+H2 & Experimentar relações ou condicionamentos entre E, P e S. & Tornar explícitos sinais, parâmetros, escala e dependências; não presumir causalidade.\\
+H3 & Confrontar trajetórias divergentes dos descritores. & Decompor variações e formular hipóteses sobre vulnerabilidades; não confundir divergência com prova.\\
+H4 & Examinar descritores antecedentes diante de perturbações. & Confrontar com impactos, respostas e funções observadas; manter casos inconclusivos.\\\bottomrule
+\end{longtable}
+Os códigos H0--H4 são rótulos de hipóteses exploratórias, não hipóteses nula e alternativa de um teste estatístico formal. A prioridade proposta é H0, pois separa a aquisição e interpretação dos dados da alteração dos modelos.
+
+Para H0, $\widehat R^{(j)}=f_j(E^{(j)},P^{(j)},S^{(j)};\theta_j)$ permanece exatamente como na especificação, com $j$ identificando o modelo vigente e $\theta_j$ seus parâmetros. Em H1, uma possibilidade, estritamente experimental, seria transformar descritores selecionados $D_r\ge0$ por uma função racional saturante:
+\begin{align}
+z_r&=\frac{D_r}{D_r+k_r},\qquad k_r>0,\quad [k_r]=[D_r],\label{dpa:norm}\\
+P_{\rm cand}&=s_j\sum_{r\in I}a_r z_r,\qquad a_r\ge0,\quad\sum_{r\in I}a_r=1.
+\label{dpa:pcand}
+\end{align}
+Aqui $I$ é o conjunto explicitamente escolhido de descritores válidos; $s_j=50$ ou $100$ é a escala produtiva do modelo que serve de base; $a_r$ são pesos hipotéticos; $k_r$ são meias-saturações na mesma unidade de cada descritor. O domínio é $0\le z_r<1$. Não aplicar a negativos, como valor adicionado negativo, sem transformação específica e justificada. Não usar percentis recalculados entre municípios como padrão de uma hipótese municipal autônoma. A transformação supõe resposta crescente e saturante e a soma admite compensação entre indicadores; ambas são escolhas experimentais, não atributos conhecidos do território. O conjunto $I$ e pesos não devem mudar silenciosamente com ausência de dados.
+
+Por exemplo, uma variante candidata derivada de EXP-004 seria
+\begin{equation}
+\widehat R_{\rm cand}=(\tfrac12+e)(P_{\rm cand}+25b).
+\label{dpa:rcand}
+\end{equation}
+Se $I=\{d\}$, $a_d=1$, $k_d=k$ e $s_j=50$, a Eq.~\eqref{dpa:rcand} reproduz exatamente EXP-004. Isso oferece um teste de redução e não define um novo modelo oficial. Para H2, admite-se em termos gerais
+\begin{equation}
+\widehat R^{(h)}_{m,t}=F_h(E_{m,t},P_{m,t},S_{m,t};\mathbf D_{m,t},\theta_h),
+\end{equation}
+onde $h$ identifica hipótese nova, $F_h$ é um operador a especificar e $\theta_h$ contém parâmetros e escalas. O ponto e vírgula evidencia possíveis informações condicionantes; não implica que $\mathbf D$ seja independente das componentes nem que já haja um algoritmo. Não atribuir direção positiva aos condicionamentos antes da formulação explícita e do confronto.
+
+\section{Exemplos de leitura e confronto}
+\subsection{Caso documentado: Bagé, 2017}
+A especificação v0.3.2 registra para Bagé (IBGE 4301602): $A=365428$ ha, $N=185738$ ha, $F=28375$ ha, $V=444983000$ R\$, $T=1127$, $O=374$, $C=504$. A reprodução aritmética de $V/A$ fornece $d\approx1217{,}70$ R\$/ha correntes. Com $k=1500$ R\$/ha, $P_{50}\approx22{,}4032$; a especificação registra $P_{\rm REF}=0$ porque $d$ está abaixo do limiar inferior de calibração. A produtividade monetária observada não é zero: zero é a saída de uma transformação. A leitura dos novos descritores deve preservar essa distinção.
+\begin{table}[H]\centering\small
+\caption{Resultados documentados em METIS-ESP-MOD-001 v0.3.2, Bagé 2017.}
+\begin{tabular}{@{}lrrrr@{}}\toprule Modelo & E & P & S & $\widehat R$\\\midrule
+EPS-REF-001 &1,085924&0,000000&19,476486&21,149982\\
+EPS-EXP-002 &58,592390&44,806344&38,952972&47,365593\\
+EPS-EXP-003 &1,085924&22,403172&19,476486&49,841472\\
+EPS-EXP-004 &1,085924&22,403172&19,476486&45,478122\\\bottomrule\end{tabular}
+\end{table}
+As saídas são transcritas da referência, em escalas próprias; não se estabelece superioridade de um modelo por magnitude. Sem $L,K_s,G,Q_i,A_i$ compatíveis, não se calculam as demais produtividades. Não é uma demonstração de que esses dados inexistam no IBGE ou no sistema atual.
+
+\subsection{Caso sintético: divergências no interior de um município}
+Considere uma única atividade fictícia, em dois momentos, com preço constante de 2 R\$/kg na mesma base, área de 100 ha, cobertura produtiva idêntica e fluxo de serviços de capital medido em horas-máquina. Os números são construídos para exemplificar a coexistência de comportamentos divergentes, não representam Bagé nem uma projeção.
+\begin{table}[H]\centering\small
+\caption{Entradas sintéticas e operações correspondentes.}
+\begin{tabularx}{\textwidth}{@{}Xrrl@{}}\toprule Grandeza & $t_0$ & $t_1$ & Unidade\\\midrule
+Quantidade $Q$ & 100000 & 110000 & kg\\
+Valor $V=2Q$ & 200000 & 220000 & R\$\\
+Área $A=A_i$ &100&100&ha\\
+Pessoal $L$ &15&11&pessoas\\
+Serviços $K_s$ & 1280 & 1100 & horas\\
+Despesas $G$ &100000&146667&R\$\\\midrule
+$D_{\rm trab}=V/L$ &13333,33&20000,00&R\$/pessoa\\
+$D_{\rm tec}=V/K_s$ &156,25&200,00&R\$/hora-máquina\\
+$D_{\rm econ}^{(G)}=V/G$ &2,00&1,50&R\$/R\$\\
+$D_{\rm fis}=Q/A_i$ &1000&1100&kg/ha\\
+$d=V/A$ &2000&2200&R\$/ha\\\bottomrule\end{tabularx}
+\end{table}
+Com $I_D(t)=100D(t)/D(t_0)$, os quatro descritores alcançam aproximadamente 150, 128, 75 e 110, respectivamente; $d$ alcança 110. O trabalho torna-se mais produtivo na medida adotada ao mesmo tempo em que o número de pessoas diminui. A razão valor/despesas cai em razão do crescimento mais rápido das despesas; a produtividade monetária da terra aumenta. O índice relativo é apenas uma representação da mudança interna, não uma normalização para agregar a R. Quando $D(t_0)=0$ ou estiver ausente, não calcular esse índice.
+
+\textbf{Leitura científica:} a divergência motiva investigação de custos, ocupação, dependências e processos ecológicos. Mesmo com maior P em uma formulação monotônica de $d$, não há elementos suficientes para afirmar maior ou menor resiliência emergente. O exemplo também mostra por que ``produtividade econômica'' deve ser apresentada com mais de uma operação identificada, em vez de um único número sem contexto.
+
+\section{Dados, proveniência e comparabilidade}
+A referência vigente identifica as tabelas SIDRA 6881, 6898, 6780 e 6773 (2017) e 1011, 836 e 1016 (2006) para as variáveis da Eq.~\eqref{dpa:x}. Essas são as consultas registradas no ETL descrito, não uma nova verificação de seus conteúdos. O IBGE documenta também pessoal ocupado, recursos tecnológicos, produção vegetal/animal e movimentação financeira \cite{DPA-IBGE06,DPA-IBGE17,DPA-IBGENot}. Isso indica viabilidade de pesquisa, mas não confirma disponibilidade de cada combinação municipal, compatibilidade entre anos ou fluxo de serviços de capital.
+\begin{longtable}{@{}p{.27\textwidth}p{.25\textwidth}p{.38\textwidth}@{}}
+\toprule Campo ou grupo & Situação nesta nota & Verificação antes do uso\\\midrule\endfirsthead
+\toprule Campo ou grupo & Situação nesta nota & Verificação antes do uso\\\midrule\endhead
+$A,N,F,V,T,O,C$ & Documentados na v0.3.2 & Confirmar metadados, categorias e unidade original; preservar ETL.\\
+$L$, horas de trabalho & Candidatos censitários & Verificar datas, categorias, cobertura e equivalência 2006/2017; horas não confirmadas.\\
+Tratores, adoção, irrigação & Candidatos estruturais & Verificar quantidade, presença, uso e denominadores; evitar confundir estoque e fluxo.\\
+$K_s$ & Não confirmado & Investigar disponibilidade ou fontes externas; não substituir por estoque sem rotular proxy.\\
+$G,CI,VA$ & Candidatos de escopo distinto & Identificar quais categorias de despesas e valores permitem cada operação; não presumir VA calculável.\\
+$Q_i,A_i,B_i,U_i$ & Candidatos por atividade & Verificar unidades, áreas, efetivos, período e cruzamentos disponíveis.\\
+Preços/deflatores & Necessários para comparação real & Definir fonte, índice, base e limitação; não aplicados nesta edição.\\\bottomrule
+\end{longtable}
+A auditoria inicial deve recuperar identificadores de tabelas e variáveis, categorias completas, datas de referência, unidade, API, universo, regras de agregação, tratamento de supressão e o payload bruto com hash. As consultas de novas variáveis ainda não foram verificadas: não se propõem códigos SIDRA conjecturais. As observações de 2006 referem-se ao ano civil; as de produção do Censo 2017, ao período de 1/10/2016 a 30/9/2017, com data de referência específica para certos estoques e pessoal ocupado \cite{DPA-IBGE17,DPA-IBGE06}. Verificar a efetiva semântica de cada tabela antes de comparar.
+
+Para uma conversão monetária simples, seja $I_t^{\rm prec}>0$ um índice de preços pertinente ao período e $I_{t_b}^{\rm prec}>0$ seu valor na base $t_b$:
+\begin{equation}
+V_t^*=V_t\frac{I_{t_b}^{\rm prec}}{I_t^{\rm prec}}.
+\end{equation}
+O símbolo $I_t^{\rm prec}$ denota o índice de preços, distinto de $J$, contagem de adoção tecnológica. A operação corrige a base monetária segundo o índice escolhido, mas não separa necessariamente preços relativos e composição setorial. Preferir índices de volume ou preços por produto quando a questão exigir isolar quantidade; documentar a fonte e o método. Ao reexpressar $d$ por um fator monetário $c>0$, reexpressar $k$ pela mesma escala: $H(cd;ck)=H(d;k)$, com $H(d;k)=d/(d+k)$. Alterar $d$ sem ajustar a unidade/data-base de $k$ muda a hipótese numérica. Não modificar retroativamente as séries originais.
+
+\section{Protocolo de cálculo, registro e experimentação}
+\subsection{Contrato mínimo do descritor}
+Cada observação derivada deve conservar identificador e versão do descritor, município, período, atividade quando aplicável, numerador e denominador brutos, respectivas unidades e fontes, fórmula, unidade de saída, data-base monetária, estado de validade, data de cálculo, hash da entrada e versão da rotina. Indicadores de estrutura devem ter categoria própria. A agregação municipal é razão entre totais compatíveis, não média simples de razões de estabelecimentos (a média ponderada pelo denominador coincide com a razão de totais quando a cobertura coincide).
+
+\begin{table}[H]\centering\small
+\caption{Estados mínimos propostos para cálculo de descritores.}
+\begin{tabularx}{\textwidth}{@{}p{.34\textwidth}X@{}}\toprule Estado & Regra\\\midrule
+\code{calculavel} & Entradas válidas, compatíveis e denominador positivo. Numerador zero válido pode produzir zero.\\
+\code{ausente} & Numerador ou denominador não observado.\\
+\code{suprimido} & Valor protegido por sigilo ou marcação de supressão.\\
+\code{denominador_zero} & Não calcular razão; não atribuir nota zero ou infinita.\\
+\code{incompativel} & Unidade, população ou período incompatíveis.\\
+\code{inconsistente} & Valor fora do domínio ou conflito de dados.\\\bottomrule\end{tabularx}
+\end{table}
+Esses estados são propostos para os novos descritores, sem alterar o contrato vigente da CLI. A interpretação de códigos especiais do SIDRA depende do metadado original; a transformação de hífen em zero documentada no ETL histórico não deve ser generalizada sem auditoria.
+
+\subsection{Trajetórias e episódios}
+Manter eixos independentes de seleção: modelo, ano e trajetória. Uma trajetória observada é constituída por observações em períodos distintos e comparáveis; uma trajetória simulada varia parâmetros ou insumos de modo explícito. Dois censos permitem uma diferença entre pontos, não identificam a forma da trajetória intermediária.
+
+Para H4, vincular ao episódio disparado por aviso meteorológico o perfil de descritores antecedente disponível no instante $t_0$, com data de referência, versão e proveniência. Um descritor censitário antigo é contexto estrutural, não medição contemporânea do evento. Preservar a linha de base congelada e anexar, separadamente, informações de exposição, impacto, resposta, função mantida, recuperação e reorganização. A comparação deve considerar intensidade do evento, sistema produtivo, período e outros fatores de contexto. O alerta não equivale a impacto ocorrido; a diferença entre indicadores antes e depois não estabelece, sozinha, causalidade ou emergência.
+
+\subsection{Sequência de implementação candidata}
+\begin{enumerate}
+\item Inventariar o banco e o ETL atual; identificar candidatos e lacunas, conferir tabelas SIDRA e reconciliar unidades e períodos.
+\item Registrar descritores independentes e versionados, começando por $d$ já documentado e pelas novas razões que tenham insumos efetivamente auditados. Preservar dados brutos, ausências e saídas EPS históricas.
+\item Exibir perfil por município, ano e atividade, com fórmulas abertas, denominadores e proveniência. Não produzir ranking competitivo entre municípios.
+\item Confrontar trajetórias observadas e simuladas; realizar testes sintéticos de divergência, domínio, dependências e escala monetária.
+\item Somente após essa etapa propor variantes de P ou de acoplamento com identificadores próprios, parâmetros explícitos e redução ao modelo de referência quando aplicável. Confrontar com H0 no mesmo município e ano.
+\item Registrar hipóteses e evidências de episódios, incluindo resultados contrários e inconclusivos, sem reclassificar $\widehat R$ como resiliência emergente.
+\end{enumerate}
+
+\section{Critérios de aceitação e pendências}
+\begin{longtable}{@{}p{.43\textwidth}p{.47\textwidth}@{}}\toprule Critério & Verificação requerida\\\midrule\endfirsthead\toprule Critério & Verificação requerida\\\midrule\endhead
+Preservação de EPS & Reexecutar modelos existentes e confrontar resultados com a referência congelada; H0 não altera nenhuma saída.\\
+Validade de domínio & Testar zero válido, zero no denominador, nulos, supressão, negativos admissíveis e incompatibilidades.\\
+Coerência algébrica & Reproduzir Eqs.~\eqref{dpa:ident1}--\eqref{dpa:ident3} quando aplicáveis; rastrear numeradores/denominadores compartilhados.\\
+Redução ao modelo-base & Testar Eq.~\eqref{dpa:rcand} com um único descritor $d$ e os parâmetros de EXP-004.\\
+Comparabilidade & Verificar unidade, recorte, deflator, mesma base de $k_r$ e período de referência; preservar valores nominais.\\
+Autonomia municipal & Alterar dados de outro município sem modificar o perfil local ou hipótese autônoma de parâmetros fixos.\\
+Rastreabilidade e explicabilidade & Reproduzir cada valor a partir de fontes, versão da fórmula e entradas congeladas; distinguir proxy de medida direta.\\
+Validação científica & Confrontar hipóteses com evidências externas e explicações alternativas; nunca inferir emergência somente pelo indicador.\\\bottomrule\end{longtable}
+Nenhum teste de software ou validação empírica acima foi executado nesta nota. O caso sintético serve de teste aritmético candidato. Não há pesos, limiares ou sinais de interação homologados; a disponibilidade dos dados adicionais, a comparabilidade censitária e as hipóteses de condicionamento permanecem pendências.
+
+\section{Síntese e futura incorporação}
+A questão que emerge é: a resiliência agroterritorial depende da magnitude da produtividade ou da forma como suas diferentes expressões se constituem, se relacionam e mudam ao longo do tempo? As duas possibilidades não são mutuamente exclusivas e nenhuma está demonstrada. A proposta é ampliar a capacidade investigativa do MÉTIS preservando a distinção entre observação, descritor, transformação, indicador paramétrico e fenômeno emergente.
+
+Recomenda-se incorporar futuramente este bloco ao documento principal após a seção de transformações compartilhadas, ou como seção de protocolos analíticos futuros, com remissões aos quatro modelos e ao eixo temporal. O corpo possui rótulos próprios com prefixo \code{dpa:}, referências bibliográficas específicas e notação compatível com a v0.3.2. Na integração, consolidar referências duplicadas e ajustar a numeração das seções; não alterar equações vigentes nem elevar as propostas a comportamento implementado. A escolha definitiva de posição e identificação documental é reservada à revisão do projeto.
+% FIM DO BLOCO CANDIDATO À INCORPORAÇÃO
+
+\begin{thebibliography}{99}\setlength{\itemsep}{4pt}
+\bibitem{DPA-MOD} MÉTIS. \emph{METIS-ESP-MOD-001: Modelos paramétricos do indicador R}. v0.3.2, minuta, 23 nov. 2026. Arquivo LaTeX fornecido para esta análise.
+\bibitem{DPA-OECD} OECD. \emph{Measuring Productivity -- OECD Manual: Measurement of Aggregate and Industry-level Productivity Growth}. Paris: OECD Publishing, 2001. \url{https://doi.org/10.1787/9789264194519-en}.
+\bibitem{DPA-Capital} OECD. \emph{Measuring Capital -- OECD Manual: Measurement of Capital Stocks, Consumption of Fixed Capital and Capital Services}. Paris: OECD Publishing, 2001. \url{https://doi.org/10.1787/9789264193260-en}.
+\bibitem{DPA-USDA} USDA; ECONOMIC RESEARCH SERVICE. \emph{International Agricultural Productivity: Documentation and Methods}. \url{https://ers.usda.gov/data-products/international-agricultural-productivity/documentation-and-methods}. Consulta em 27 nov. 2026.
+\bibitem{DPA-Carpenter} CARPENTER, S. R.; WALKER, B.; ANDERIES, J. M.; ABEL, N. From metaphor to measurement: resilience of what to what? \emph{Ecosystems}, v. 4, p. 765--781, 2001. \url{https://doi.org/10.1007/s10021-001-0045-9}. Referência da matriz.
+\bibitem{DPA-Walker} WALKER, B.; HOLLING, C. S.; CARPENTER, S. R.; KINZIG, A. Resilience, adaptability and transformability in social--ecological systems. \emph{Ecology and Society}, v. 9, n. 2, art. 5, 2004. \url{https://www.ecologyandsociety.org/vol9/iss2/art5/}. Referência da matriz.
+\bibitem{DPA-IBGE06} IBGE. \emph{Censo Agropecuário 2006}. \url{https://www.ibge.gov.br/estatisticas/economicas/agricultura-e-pecuaria/9827-censo-agropecuario.html}. Consulta em 27 nov. 2026.
+\bibitem{DPA-IBGE17} IBGE. \emph{Censo Agropecuário 2017}. \url{https://www.ibge.gov.br/estatisticas/economicas/agricultura-e-pecuaria/21814-censo-agropecuario.html}. Consulta em 27 nov. 2026.
+\bibitem{DPA-IBGENot} IBGE. Censo Agro 2017: população ocupada nos estabelecimentos agropecuários cai 8,8\%. Agência de Notícias, 2019. \url{https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/25789-censo-agro-2017-populacao-ocupada-nos-estabelecimentos-agropecuarios-cai-8-8}. Consulta em 27 nov. 2026.
+\end{thebibliography}
+\end{document}

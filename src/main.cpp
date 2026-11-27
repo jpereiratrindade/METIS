@@ -16,9 +16,7 @@
 
 namespace {
 // CSV de intercambio normalizado RFC4180; texto UTF-8; separador virgula.
-std::vector<std::vector<std::string>> ler_csv(const std::string& path) {
-    std::ifstream in(path, std::ios::binary);
-    if (!in) throw std::runtime_error("Nao foi possivel abrir "+path);
+std::vector<std::vector<std::string>> ler_csv_stream(std::istream& in) {
     std::vector<std::vector<std::string>> rows;
     std::vector<std::string> row;
     std::string field;
@@ -39,9 +37,13 @@ std::vector<std::vector<std::string>> ler_csv(const std::string& path) {
     if (quote) throw std::runtime_error("CSV com aspas nao fechadas");
     if (!row.empty()||!field.empty()) { row.push_back(field); rows.push_back(row); }
     if (rows.empty()) throw std::runtime_error("CSV vazio");
-    // Remover BOM UTF-8 do cabecalho, se existir.
     if (rows[0][0].rfind("\xEF\xBB\xBF",0)==0) rows[0][0].erase(0,3);
     return rows;
+}
+std::vector<std::vector<std::string>> ler_csv(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) throw std::runtime_error("Nao foi possivel abrir "+path);
+    return ler_csv_stream(in);
 }
 std::string quote_csv(std::string x) {
     if (x.find_first_of(",\"\n\r")==std::string::npos) return x;
@@ -139,17 +141,118 @@ void executar(const std::string& entrada, const std::string& saida, const std::s
               << " | validos=" << validos << " | faltantes=" << faltantes << " | inconsistentes=" << inconsistentes << "\n"
               << "Resultados: " << saida << "\nManifesto: " << meta.string() << "\n";
 }
+std::string json_opt(const std::optional<double>& x) {
+    if (!x || !std::isfinite(*x)) return "null";
+    std::ostringstream o;
+    o << std::setprecision(15) << *x;
+    return o.str();
+}
+
+void executar_dpa_eval(const resiliencia::ParametrosExperimento& base_params, const resiliencia::ParametrosDPA& dpa, bool all_models) {
+    auto rows = ler_csv_stream(std::cin);
+    std::map<std::string, size_t> idx;
+    for (size_t j = 0; j < rows[0].size(); ++j) idx[rows[0][j]] = j;
+    const std::vector<std::string> req = {
+        "codigo_ibge","municipio","ano_referencia","area_estabelecimentos_ha",
+        "pastagem_natural_ha","mata_natural_ha","valor_producao_reais",
+        "estabelecimentos_total","estabelecimentos_orientacao_tecnica","estabelecimentos_associados"
+    };
+    for (const auto& c : req) if (!idx.contains(c)) throw std::runtime_error("Falta coluna: " + c);
+
+    std::cout << "[";
+    bool first = true;
+    for (size_t i = 1; i < rows.size(); ++i) {
+        const auto& x = rows[i];
+        auto get = [&](const std::string& c) -> std::string {
+            if (!idx.contains(c)) return "";
+            size_t k = idx.at(c);
+            return k < x.size() ? x[k] : "";
+        };
+        resiliencia::RawMunicipio m{
+            get("codigo_ibge"), get("municipio"), get("ano_referencia"),
+            number(get("area_estabelecimentos_ha")), number(get("pastagem_natural_ha")),
+            number(get("mata_natural_ha")), number(get("valor_producao_reais")),
+            number(get("estabelecimentos_total")), number(get("estabelecimentos_orientacao_tecnica")),
+            number(get("estabelecimentos_associados"))
+        };
+        resiliencia::DescritoresDPA d{
+            number(get("d_trab")), number(get("d_tec")), number(get("d_fis")),
+            number(get("d_econ_desp")), number(get("d_econ_terra"))
+        };
+        auto notas = all_models
+            ? resiliencia::confrontar_modelos_dpa(m, d, base_params, dpa)
+            : std::vector<resiliencia::NotaDPA>{resiliencia::pontuar_dpa(m, d, base_params, dpa)};
+        for (const auto& nd : notas) {
+            if (!first) std::cout << ",";
+            first = false;
+            std::cout << "{\"codigo_ibge\":\"" << escape_json(nd.base.codigo) << "\""
+                      << ",\"municipio\":\"" << escape_json(nd.base.nome) << "\""
+                      << ",\"ano_referencia\":\"" << escape_json(nd.base.referencia) << "\""
+                      << ",\"modelo\":\"" << escape_json(nd.base.modelo) << "\""
+                      << ",\"versao_operador\":\"" << escape_json(nd.versao_operador) << "\""
+                      << ",\"status\":\"" << escape_json(nd.base.status) << "\""
+                      << ",\"status_dpa\":\"" << escape_json(nd.status_dpa) << "\""
+                      << ",\"densidade_monetaria_ha\":" << json_opt(nd.base.densidade_monetaria_ha)
+                      << ",\"ecologica_indice\":" << json_opt(nd.base.ecol_indice)
+                      << ",\"ecologica\":" << json_opt(nd.base.ecologica)
+                      << ",\"produtiva\":" << json_opt(nd.base.produtiva)
+                      << ",\"social\":" << json_opt(nd.base.social)
+                      << ",\"resiliencia\":" << json_opt(nd.base.resiliencia)
+                      << ",\"p_experimental\":" << json_opt(nd.p_experimental)
+                      << ",\"r_experimental\":" << json_opt(nd.r_experimental)
+                      << ",\"delta_r\":" << json_opt(nd.delta_r)
+                      << "}";
+        }
+    }
+    std::cout << "]\n";
+}
 }
 int main(int argc, char** argv) {
     try {
-        if (argc < 4) {
+        if (argc < 2) {
             std::cerr << "Uso: resiliencia-rs compute <entrada.csv> <saida.csv> [--model <id>] [--k <valor>] [--prototype]\n"
+                      << "     resiliencia-rs dpa-eval [--model <id>|ALL] [--k <v>] [--a-trab <v>] ...\n"
                       << "Modelos disponiveis: EPS-REF-001, EPS-EXP-002, EPS-EXP-003, EPS-EXP-004\n";
             return 2;
         }
         std::string op = argv[1];
-        if (op != "compute") {
-            std::cerr << "Comando desconhecido: " << op << "\n";
+        if (op == "dpa-eval") {
+            resiliencia::ParametrosExperimento params;
+            resiliencia::ParametrosDPA dpa;
+            bool all_models = false;
+            for (int i = 2; i < argc; ++i) {
+                std::string arg = argv[i];
+                auto next_d = [&]() -> double {
+                    if (i + 1 >= argc) throw std::runtime_error("Falta valor para " + arg);
+                    return std::stod(argv[++i]);
+                };
+                if (arg == "--model" && i + 1 < argc) {
+                    std::string m = argv[++i];
+                    if (m == "ALL") all_models = true;
+                    else params.modelo = m;
+                }
+                else if (arg == "--k") params.k_produtiva = next_d();
+                else if (arg == "--we") params.we = next_d();
+                else if (arg == "--wp") params.wp = next_d();
+                else if (arg == "--ws") params.ws = next_d();
+                else if (arg == "--lambda") params.lambda_interativo = next_d();
+                else if (arg == "--a-trab") dpa.a_trabalho = next_d();
+                else if (arg == "--a-tec") dpa.a_tecnologia = next_d();
+                else if (arg == "--a-fis") dpa.a_fisica = next_d();
+                else if (arg == "--a-econ-desp") dpa.a_econ_despesa = next_d();
+                else if (arg == "--a-econ-terra") dpa.a_econ_terra = next_d();
+                else if (arg == "--k-trab") dpa.k_trabalho = next_d();
+                else if (arg == "--k-tec") dpa.k_tecnologia = next_d();
+                else if (arg == "--k-fis") dpa.k_fisica = next_d();
+                else if (arg == "--k-econ-desp") dpa.k_econ_despesa = next_d();
+                else if (arg == "--k-econ-terra") dpa.k_econ_terra = next_d();
+                else throw std::runtime_error("Argumento nao reconhecido: " + arg);
+            }
+            executar_dpa_eval(params, dpa, all_models);
+            return 0;
+        }
+        if (op != "compute" || argc < 4) {
+            std::cerr << "Uso: resiliencia-rs compute <entrada.csv> <saida.csv> [--model <id>] [--k <valor>] [--prototype]\n";
             return 2;
         }
         std::string entrada = argv[2];

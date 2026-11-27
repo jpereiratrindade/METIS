@@ -115,7 +115,85 @@ int main() {
         check(confronto[2].modelo == MODELO_EXP_003, "confronto[2] e EXP-003");
         check(confronto[3].modelo == MODELO_EXP_004, "confronto[3] e EXP-004");
 
-        std::cout << "✓ Todos os 15 testes de invariancia, modelagem municipal e catalogo multimodelo aprovados com sucesso.\n";
+        // 7. Testes do Operador DPA (METIS-DIR-DPA-001 v0.1.0 & METIS-EXP-DPA-001 v0.1.0)
+        // 7a. Identidade exata com pesos nulos, mesmo sem descritores
+        DescritoresDPA d_vazio{};
+        ParametrosDPA dpa_zero{};
+        for (const auto& nd : confrontar_modelos_dpa(munA, d_vazio, params, dpa_zero)) {
+            check(nd.status_dpa == "inativo", "DPA com pesos zero deve ficar inativo");
+            check(std::abs(*nd.p_experimental - *nd.base.produtiva) < 1e-15, "P* == P com pesos zero");
+            check(std::abs(*nd.r_experimental - *nd.base.resiliencia) < 1e-15, "R* == R com pesos zero");
+            check(std::abs(*nd.delta_r) < 1e-15, "Delta_R == 0 com pesos zero");
+        }
+
+        // 7b. Reproducao de Bage/2017 (METIS-EXP-DPA-001 v0.1.0)
+        RawMunicipio bage{"4301602", "Bagé", "2017", 365428.0, 185738.0, 28375.0, 444983000.0, 1127.0, 374.0, 504.0};
+        DescritoresDPA d_bage{1.50, 1.28, 1.10, 0.75, std::nullopt};
+        struct RefBage { std::string mod; double r_base, r_trab, r_tec, r_fis, r_econ, r_tres, r_quatro; };
+        const std::vector<RefBage> refs_bage = {
+            {MODELO_REF_001, 21.149981960354275, 24.407753669145063, 24.198189407176063, 23.99406837279068, 23.476961752347695, 30.300047528403255, 32.62702732039668},
+            {MODELO_EXP_002, 47.36559283650651,  47.86698349729946,  47.73961507624682,  47.61555492587089, 47.30126921158517,  48.49096782640416,  48.42664420148282},
+            {MODELO_EXP_003, 49.841472401771426, 50.814389653820676, 50.56723919032301,  50.32650821938373, 49.71665642633754,  52.02519225998457,  51.90037628455069},
+            {MODELO_EXP_004, 45.478121726124805, 46.30307945833854,  46.09351519636954,  45.88939416198416, 45.37228754154117,  47.32974536444263,  47.223911179858995},
+        };
+        for (const auto& rb : refs_bage) {
+            ParametrosExperimento pb{rb.mod};
+            auto nb = pontuar_dpa(bage, d_bage, pb, dpa_zero);
+            check(std::abs(*nb.base.resiliencia - rb.r_base) < 1e-10, "Bage base " + rb.mod);
+
+            ParametrosDPA pt = dpa_zero; pt.a_trabalho = 0.1;
+            auto nt = pontuar_dpa(bage, d_bage, pb, pt);
+            check(std::abs(*nt.r_experimental - rb.r_trab) < 1e-10, "Bage trab " + rb.mod);
+
+            ParametrosDPA pc = dpa_zero; pc.a_tecnologia = 0.1;
+            auto nc = pontuar_dpa(bage, d_bage, pb, pc);
+            check(std::abs(*nc.r_experimental - rb.r_tec) < 1e-10, "Bage tec " + rb.mod);
+
+            ParametrosDPA pf = dpa_zero; pf.a_fisica = 0.1;
+            auto nf = pontuar_dpa(bage, d_bage, pb, pf);
+            check(std::abs(*nf.r_experimental - rb.r_fis) < 1e-10, "Bage fis " + rb.mod);
+
+            ParametrosDPA pe = dpa_zero; pe.a_econ_despesa = 0.1;
+            auto ne = pontuar_dpa(bage, d_bage, pb, pe);
+            check(std::abs(*ne.r_experimental - rb.r_econ) < 1e-10, "Bage econ_desp " + rb.mod);
+
+            ParametrosDPA p3 = dpa_zero; p3.a_trabalho = 0.1; p3.a_tecnologia = 0.1; p3.a_fisica = 0.1;
+            auto n3 = pontuar_dpa(bage, d_bage, pb, p3);
+            check(std::abs(*n3.r_experimental - rb.r_tres) < 1e-10, "Bage tres " + rb.mod);
+            check(std::abs(*n3.delta_r - (*nt.delta_r + *nc.delta_r + *nf.delta_r)) < 1e-10, "Aditividade tres " + rb.mod);
+
+            ParametrosDPA p4 = p3; p4.a_econ_despesa = 0.1;
+            auto n4 = pontuar_dpa(bage, d_bage, pb, p4);
+            check(std::abs(*n4.r_experimental - rb.r_quatro) < 1e-10, "Bage quatro " + rb.mod);
+            check(std::abs(*n4.delta_r - (*nt.delta_r + *nc.delta_r + *nf.delta_r + *ne.delta_r)) < 1e-10, "Aditividade quatro " + rb.mod);
+        }
+
+        // 7c. Zero valido, ausencia/negativo/NaN com peso ativo e validacao de parametros
+        ParametrosDPA dpa_trab = dpa_zero; dpa_trab.a_trabalho = 0.1;
+        auto n_d0 = pontuar_dpa(bage, DescritoresDPA{0.0, {}, {}, {}, {}}, ParametrosExperimento{MODELO_EXP_004}, dpa_trab);
+        check(n_d0.status_dpa == "experimental_dpa" && *n_d0.delta_r < 0.0, "Zero valido reduz P* quando P > 0");
+
+        auto n_missing = pontuar_dpa(bage, d_vazio, ParametrosExperimento{MODELO_EXP_004}, dpa_trab);
+        check(n_missing.status_dpa == "dpa_indisponivel" && !n_missing.r_experimental.has_value(), "Ausencia com peso > 0 nao calcula R*");
+
+        auto n_neg = pontuar_dpa(bage, DescritoresDPA{-1.0, {}, {}, {}, {}}, ParametrosExperimento{MODELO_EXP_004}, dpa_trab);
+        check(n_neg.status_dpa == "dpa_indisponivel", "Descritor negativo invalido nao calcula R*");
+
+        bool rejeitou_soma_pesos = false;
+        try {
+            ParametrosDPA p_bad = dpa_zero; p_bad.a_trabalho = 0.6; p_bad.a_tecnologia = 0.5;
+            (void)pontuar_dpa(bage, d_bage, params, p_bad);
+        } catch (const std::invalid_argument&) { rejeitou_soma_pesos = true; }
+        check(rejeitou_soma_pesos, "Rejeita soma dos pesos > 1");
+
+        bool rejeitou_k_dpa = false;
+        try {
+            ParametrosDPA p_bad = dpa_zero; p_bad.k_trabalho = 0.0;
+            (void)pontuar_dpa(bage, d_bage, params, p_bad);
+        } catch (const std::invalid_argument&) { rejeitou_k_dpa = true; }
+        check(rejeitou_k_dpa, "Rejeita k_i <= 0 no DPA");
+
+        std::cout << "✓ Todos os testes de invariancia, catalogo multimodelo e operador DPA aprovados com sucesso.\n";
         return 0;
     } catch(const std::exception& e) {
         std::cerr << "ERRO: " << e.what() << "\n";
