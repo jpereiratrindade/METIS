@@ -26,6 +26,11 @@ from dpa_service import (
     consultar_regional_dpa,
     listar_catalogo_dpa,
 )
+from perspectivas_service import (
+    PerspectivaError,
+    investigar_cruzado,
+    listar_perspectivas,
+)
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PUBLIC_API_DIR = os.path.join(REPO_ROOT, "web", "api", "public")
@@ -1210,7 +1215,47 @@ OPERATIONS = {
         },
         "handler": op_dpa_regional,
     },
+    "perspectives_catalog": {
+        "description": "Lista os 6 eixos temáticos, as perspectivas analíticas incorporadas e as proposições de confronto entre referenciais (METIS-DIR-PERSP-001).",
+        "read_only": True,
+        "idempotent": True,
+        "required": [],
+        "properties": {
+            "eixo_id": {"type": "string", "description": "Filtro opcional por eixo temático (ex.: EIXO-01..EIXO-06)."},
+        },
+        "handler": lambda db_url, args, ctx: listar_perspectivas(db_url, eixo_id=args.get("eixo_id")),
+    },
+    "perspective_presence": {
+        "description": "Examina uma perspectiva analítica, suas questões de investigação, presença e lacunas no MÉTIS, com investigação cruzada opcional em município/ano/modelo (Observação | Interpretação | Projeção).",
+        "read_only": True,
+        "idempotent": True,
+        "required": ["perspectiva_id"],
+        "properties": {
+            "perspectiva_id": {"type": "string", "description": "ID da perspectiva (ex.: PERSP-RES-SOCIOECO, PERSP-AGROECOLOGIA, PERSP-MOD-ECOLOGICA)."},
+            "questao_id": {"type": "string", "description": "ID opcional da questão de investigação."},
+            "codigo_ibge": {"type": "string", "description": "Código IBGE de 7 dígitos opcional para cruzar com observações reais do município."},
+            "ano_referencia": {"type": "integer", "enum": [2006, 2017], "description": "Ano censitário de referência (2006 ou 2017)."},
+            "modelo_id": {"type": "string", "enum": list(MODELOS_VALIDOS), "description": "Modelo EPS opcional (não obrigatório)."},
+            "incluir_dpa": {"type": "boolean", "description": "Se verdadeiro, mobiliza descritores DPA quando codigo_ibge for informado."},
+        },
+        "handler": lambda db_url, args, ctx: _op_perspective_presence(db_url, args),
+    },
 }
+
+
+def _op_perspective_presence(db_url: str, args: dict) -> dict:
+    try:
+        return investigar_cruzado(
+            db_url,
+            perspectiva_id=args["perspectiva_id"],
+            questao_id=args.get("questao_id"),
+            codigo_ibge=args.get("codigo_ibge"),
+            ano=args.get("ano_referencia", 2017),
+            modelo=args.get("modelo_id"),
+            incluir_dpa=args.get("incluir_dpa", True),
+        )
+    except PerspectivaError as exc:
+        raise DomainError(exc.code, exc.message) from exc
 
 
 def catalog(allow_writes: bool = False) -> list[dict]:

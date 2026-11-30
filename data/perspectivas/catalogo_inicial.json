@@ -1,0 +1,311 @@
+{
+  "versao_catalogo": "0.1.0",
+  "proveniencia_bb_core": {
+    "referencia": "Achados desenvolvidos entre 27 e 29 de novembro de 2026",
+    "diretriz": "METIS-DIR-PERSP-001",
+    "acoplamento_operacional": false,
+    "nota": "Vinculação intelectual e documental; o MÉTIS opera de forma autônoma."
+  },
+  "perspectivas": [
+    {
+      "id": "PERSP-RES-SOCIOECO",
+      "versao": "0.1.0",
+      "nome": "Resiliência Socioecológica",
+      "subtitulo": "Capacidade adaptativa, limiares de regime e resposta a perturbações em sistemas agroterritoriais",
+      "identidade_conceitual": "Examina sistemas agroterritoriais como sistemas socioecológicos acoplados sujeitos a perturbações climáticas, econômicas e institucionais. Investiga se a estrutura ecológica (E), produtiva (P) e social (S) sustenta persistência, adaptação ou transformação sem ruptura de funções ecossistêmicas essenciais.",
+      "referencias_bibliograficas": [
+        {"autor": "Holling, C. S.", "ano": 1973, "titulo": "Resilience and stability of ecological systems", "veiculo": "Annual Review of Ecology and Systematics"},
+        {"autor": "Folke, C. et al.", "ano": 2010, "titulo": "Resilience thinking: integrating resilience, adaptability and transformability", "veiculo": "Ecology and Society"},
+        {"autor": "Biggs, R. et al.", "ano": 2012, "titulo": "Toward principles for enhancing the resilience of ecosystem services", "veiculo": "Annual Review of Environment and Resources"}
+      ],
+      "eixos": [
+        {"eixo_id": "EIXO-01", "enfoque": "Integridade ecológica como condição de amortecimento produtivo"},
+        {"eixo_id": "EIXO-05", "enfoque": "Acoplamento entre organização social, assistência técnica e ecossistemas"},
+        {"eixo_id": "EIXO-06", "enfoque": "Capacidade de permanência e resposta diante de extremos climáticos"}
+      ],
+      "variaveis_observaveis": [
+        {"nome": "Cobertura vegetal natural (e)", "disponivel_metis": true, "fonte": "IBGE Censo Agropecuário 2006/2017", "pertinencia": "direta"},
+        {"nome": "Densidade de valor da produção (VP/A) e DPA", "disponivel_metis": true, "fonte": "IBGE + SIDRA DPA", "pertinencia": "direta"},
+        {"nome": "Orientação técnica e associativismo (S)", "disponivel_metis": true, "fonte": "IBGE Censo Agropecuário 2006/2017", "pertinencia": "indireta"},
+        {"nome": "Avisos meteorológicos severos e risco climático", "disponivel_metis": true, "fonte": "INMET / AdaptaBrasil / SIMAGRO", "pertinencia": "direta"},
+        {"nome": "Limiares de mudança de regime e feedbacks ecológicos", "disponivel_metis": false, "fonte": "Ausente", "pertinencia": "ausente"}
+      ],
+      "hipoteses_mecanismos": [
+        "Territórios com maior integridade de cobertura vegetal natural (E) preservam maior capacidade de amortecimento frente a secas e extremos térmicos.",
+        "Ganhos produtivos de curto prazo obtidos por simplificação ecológica podem erodir a resiliência emergente no médio e longo prazo."
+      ],
+      "escalas": {
+        "espacial": ["Municipal (497 municípios RS)", "Regional (RGI/RInt/Micro/Meso)", "Bioma (Pampa / Mata Atlântica)"],
+        "temporal": ["Decenal censitária (2006–2017)", "Episódios operacionais (INMET/SIMAGRO)", "Horizontes IPCC (2030/2050)"]
+      },
+      "metodos_investigativos": [
+        "Confronto intramunicipal multimodelo (EPS-REF-001 a EPS-EXP-004)",
+        "Motor de Episódios Investigativos com congelamento de estado basal R(t0)",
+        "Análise de trajetória decenal (Delta R, Delta E, Delta P, Delta S)"
+      ],
+      "possibilidades_projecao": [
+        "Sensibilidade paramétrica (k, pesos, lambda) — já disponível no núcleo C++26",
+        "Testes de estresse climático com cenários AdaptaBrasil 2030/2050 — parcialmente disponível",
+        "Modelagem dinâmica de limiares e feedbacks — ainda não implementada"
+      ],
+      "limitacoes_incertezas": [
+        "Os modelos EPS atuais são estáticos/paramétricos e não capturam feedbacks não-lineares em tempo contínuo.",
+        "Indicadores censitários agregados ocultam heterogeneidade intramunicipal entre estabelecimentos.",
+        "A ausência de séries anuais contínuas entre censos limita a detecção de trajetórias intermediárias."
+      ],
+      "dimensao_educacao": {
+        "eixos_preparados": ["Formação técnica e extensão rural (proxy atual em S)", "Aprendizagem adaptativa pós-episódio climático"],
+        "lacuna_atual": "Não há ainda indicadores educacionais formais (acesso, escolaridade rural, formação profissional) integrados."
+      }
+    },
+    {
+      "id": "PERSP-AGROECOLOGIA",
+      "versao": "0.1.0",
+      "nome": "Agroecologia",
+      "subtitulo": "Base ecológica da produção, autonomia frente a insumos externos e reprodução social no campo",
+      "identidade_conceitual": "Analisa os agroecossistemas a partir da interação entre biodiversidade funcional, ciclagem de nutrientes, autonomia econômica e tecnológica dos agricultores, redes de conhecimento local e justiça socioambiental. Interroga se a modernização produtiva reduz ou amplia a dependência de insumos externos e a vulnerabilidade socioecológica.",
+      "referencias_bibliograficas": [
+        {"autor": "Altieri, M. A.", "ano": 2012, "titulo": "Agroecologia: bases científicas para uma agricultura sustentável", "veiculo": "Expressão Popular / AS-PTA"},
+        {"autor": "Gliessman, S. R.", "ano": 2015, "titulo": "Agroecology: The Ecology of Sustainable Food Systems", "veiculo": "CRC Press"},
+        {"autor": "Petersen, P. et al.", "ano": 2017, "titulo": "Método de análise econômico-ecológica de agroecossistemas (Lume)", "veiculo": "AS-PTA"}
+      ],
+      "eixos": [
+        {"eixo_id": "EIXO-01", "enfoque": "Agrobiodiversidade e conservação pelo uso sustentável"},
+        {"eixo_id": "EIXO-02", "enfoque": "Crítica à dependência de insumos químicos e mecanização intensiva"},
+        {"eixo_id": "EIXO-05", "enfoque": "Conhecimento tradicional, associativismo e organização camponesa/familiar"},
+        {"eixo_id": "EIXO-06", "enfoque": "Permanência no campo, renda líquida e sucessão rural"}
+      ],
+      "variaveis_observaveis": [
+        {"nome": "Razão produção/despesas (V/G)", "disponivel_metis": true, "fonte": "SIDRA DPA (econômica)", "pertinencia": "indireta"},
+        {"nome": "Cobertura vegetal natural (e)", "disponivel_metis": true, "fonte": "IBGE Censo Agropecuário", "pertinencia": "indireta"},
+        {"nome": "Associativismo e orientação técnica (S)", "disponivel_metis": true, "fonte": "IBGE Censo Agropecuário", "pertinencia": "indireta"},
+        {"nome": "Uso de agrotóxicos, sementes crioulas e diversificação de cultivos", "disponivel_metis": false, "fonte": "Ausente", "pertinencia": "ausente"},
+        {"nome": "Participação da agricultura familiar no valor e na ocupação", "disponivel_metis": false, "fonte": "Ausente no recorte atual", "pertinencia": "ausente"}
+      ],
+      "hipoteses_mecanismos": [
+        "Maior razão V/G associada à manutenção de cobertura natural (E) pode indicar menor dependência de insumos externos, mas requer verificação de composição produtiva.",
+        "Redes associativas e formação contextualizada fortalecem a autonomia técnica mais do que pacotes tecnológicos padronizados."
+      ],
+      "escalas": {
+        "espacial": ["Municipal", "Territórios rurais e biomas (especialmente Pampa e pequenas propriedades)"],
+        "temporal": ["Decenal (2006–2017)", "Ciclos de transição agroecológica"]
+      },
+      "metodos_investigativos": [
+        "Leitura crítica de proxies DPA (V/G, V*/L) em conjunto com cobertura vegetal (E)",
+        "Identificação de lacunas censitárias para redes de conhecimento e agrobiodiversidade"
+      ],
+      "possibilidades_projecao": [
+        "Exploração contrafactual qualitativa de transição com redução de dependência de insumos — requer dados ausentes",
+        "Projeção quantitativa ainda sem base empírica suficiente no MÉTIS"
+      ],
+      "limitacoes_incertezas": [
+        "Dados agregados municipais não distinguem sistemas agroecológicos de sistemas convencionais extensivos.",
+        "A variável V/G é apenas uma proxy econômica bruta e não mede toxicidade ou ciclagem ecológica."
+      ],
+      "dimensao_educacao": {
+        "eixos_preparados": ["Educação do campo, intercâmbio camponês e assistência técnica plural"],
+        "lacuna_atual": "Falta mapeamento de escolas do campo, ATER agroecológica e centros de formação."
+      }
+    },
+    {
+      "id": "PERSP-MOD-ECOLOGICA",
+      "versao": "0.1.0",
+      "nome": "Modernização Ecológica e Intensificação Sustentável",
+      "subtitulo": "Eficiência produtiva por unidade de recurso, inovação tecnológica e desacoplamento relativo",
+      "identidade_conceitual": "Investiga em que medida inovações tecnológicas, qualificação do manejo, mecanização e ganhos de produtividade física e do trabalho permitem ampliar a produção agropecuária reduzindo a pressão relativa sobre áreas naturais e emissões.",
+      "referencias_bibliograficas": [
+        {"autor": "Mol, A. P. J.; Spaargaren, G.", "ano": 2000, "titulo": "Ecological modernisation theory in debate", "veiculo": "Environmental Politics"},
+        {"autor": "Pretty, J. et al.", "ano": 2018, "titulo": "Global assessment of agricultural system redesign for sustainable intensification", "veiculo": "Nature Sustainability"},
+        {"autor": "Garnett, T. et al.", "ano": 2013, "titulo": "Sustainable intensification in agriculture: premises and policies", "veiculo": "Science"}
+      ],
+      "eixos": [
+        {"eixo_id": "EIXO-01", "enfoque": "Desacoplamento entre crescimento produtivo e conversão de áreas naturais"},
+        {"eixo_id": "EIXO-02", "enfoque": "Eficiência tecnológica (V*/M), do trabalho (V*/L) e rendimentos físicos (Q_i/A_i)"},
+        {"eixo_id": "EIXO-03", "enfoque": "Eficiência energética e redução de emissões por unidade produzida"}
+      ],
+      "variaveis_observaveis": [
+        {"nome": "Produtividade do trabalho (V*/L) e tecnológica (V*/M)", "disponivel_metis": true, "fonte": "SIDRA DPA 2006/2017", "pertinencia": "direta"},
+        {"nome": "Rendimentos físicos por cultura/atividade (Q_i/A_i)", "disponivel_metis": true, "fonte": "SIDRA DPA 2006/2017", "pertinencia": "direta"},
+        {"nome": "Variação decenal de cobertura vegetal natural (Delta E)", "disponivel_metis": true, "fonte": "IBGE Censo 2006/2017", "pertinencia": "direta"},
+        {"nome": "Matriz energética rural e balanço de carbono", "disponivel_metis": false, "fonte": "Ausente", "pertinencia": "ausente"}
+      ],
+      "hipoteses_mecanismos": [
+        "Ganhos de rendimento físico (Q_i/A_i) e de eficiência tecnológica (V*/M) podem elevar a renda territorial sem expandir a área convertida, desde que acompanhados de governança de uso do solo."
+      ],
+      "escalas": {
+        "espacial": ["Municipal", "Regional (RGI/RInt)"],
+        "temporal": ["Decenal (2006–2017)"]
+      },
+      "metodos_investigativos": [
+        "Avaliação de descritores DPA (V*/L, V*/M, V/G, Q_i/A_i) e operador R*",
+        "Comparação decenal 2006–2017 entre trajetória produtiva (Delta P) e ecológica (Delta E)"
+      ],
+      "possibilidades_projecao": [
+        "Análise de sensibilidade do operador experimental R* sob diferentes pesos de produtividade DPA",
+        "Projeção de balanço de carbono e energético ainda indisponível por falta de dados primários"
+      ],
+      "limitacoes_incertezas": [
+        "Efeito rebote (Paradoxo de Jevons): ganhos de eficiência podem estimular expansão de área em vez de poupança de terra.",
+        "V*/M utiliza contagem de tratores como proxy tecnológica (estoque de capital Ks indisponível no Censo)."
+      ],
+      "dimensao_educacao": {
+        "eixos_preparados": ["Qualificação profissional, adoção tecnológica e assistência técnica (S)"],
+        "lacuna_atual": "Sem dados de escolaridade técnica, cursos profissionalizantes ou capacitação digital rural."
+      }
+    }
+  ],
+  "questoes_investigacao": [
+    {
+      "id": "Q-PAMPA-INTENSIF",
+      "perspectiva_id": "PERSP-RES-SOCIOECO",
+      "eixos": ["EIXO-01", "EIXO-02", "EIXO-05"],
+      "titulo": "Intensificação produtiva sobre campo nativo e resiliência a extremos climáticos",
+      "pergunta": "Em municípios do Pampa e da metade sul do RS, o aumento da densidade produtiva (P) entre 2006 e 2017 veio acompanhado de manutenção da cobertura vegetal natural (E) e menor vulnerabilidade a episódios climáticos severos?",
+      "escala_pertinente": "Municipal e Regional (Campanha / Fronteira Oeste / RS)",
+      "observacao_requerida": [
+        "Trajetória decenal E, P, S, R (2006 → 2017)",
+        "Descritores DPA (V/G, V*/A, V*/L, leite/rebanho)",
+        "Risco AdaptaBrasil (5001/5002/5003/60041) e episódios INMET/SIMAGRO"
+      ],
+      "interpretacao_guia": "Examinar se trajetórias de ganho econômico/produtivo preservam ou comprimem a base ecológica (E) e se episódios de estiagem expõem fragilidades ocultas.",
+      "projecao_possivel": "Simulação paramétrica de sensibilidade em R e R* (não constitui previsão causal de colapso).",
+      "avaliacao_presenca_metis": {
+        "fenomenos_representados": ["Cobertura vegetal natural agregada (E)", "Densidade de valor da produção (P)", "Orientação técnica e associativismo (S)", "Avisos meteorológicos severos e risco climático"],
+        "dados_fontes_disponiveis": ["IBGE Censo Agropecuário 2006 e 2017", "SIDRA DPA", "AdaptaBrasil MCTI", "INMET", "SIMAGRO-RS"],
+        "indicadores_descritores_aplicaveis": ["R, E, P, S (EPS-REF-001 a EPS-EXP-004)", "V*/A, V/G, V*/L", "Delta R decenal"],
+        "modelos_metodos_aplicaveis": ["Confronto Intramunicipal", "Trajetória Decenal 2006-2017", "Motor de Episódios Investigativos"],
+        "representacao_indireta": ["Intensificação da pecuária inferida apenas por VP/A e despesas, sem taxa de lotação animal ou composição florística do campo nativo"],
+        "variaveis_ausentes": ["Qualidade e integridade florística do campo nativo", "Lotação animal (UA/ha)", "Estoque de carbono no solo", "Impacto produtivo real pós-estiagem em série contínua"],
+        "hipoteses_examinaveis": ["Coexistência estatística entre variação de P e variação de E entre 2006 e 2017", "Exposição recorrente a avisos INMET/SIMAGRO sobre municípios com baixo E"],
+        "hipoteses_sem_condicoes": ["Causalidade direta entre tipo de manejo pastoril e perda de biodiversidade campestre"],
+        "novas_capacidades_sugeridas": ["Integração de uso e cobertura do solo MapBiomas (campo nativo vs. lavoura)", "Dados de rebanho bovino/ovino por área de pastagem natural"],
+        "pertinencia_conceitual": "parcial_direta_e_indireta",
+        "adequacao_metodologica": "adequada_para_caracterizacao_insuficiente_para_causalidade",
+        "suficiencia_evidencias": "moderada_com_lacunas_ecologicas_explicitas"
+      }
+    },
+    {
+      "id": "Q-EDUC-CAPACIDADES",
+      "perspectiva_id": "PERSP-RES-SOCIOECO",
+      "eixos": ["EIXO-05", "EIXO-06"],
+      "titulo": "Educação, assistência técnica e capacidades adaptativas territoriais",
+      "pergunta": "Em que medida a dimensão social atual (S: orientação técnica e associativismo) captura as capacidades educacionais e de aprendizagem necessárias para enfrentar eventos extremos e sustentar a permanência no campo?",
+      "escala_pertinente": "Municipal e Regional (497 municípios RS)",
+      "observacao_requerida": [
+        "Componente S e variáveis de orientação técnica / associativismo (2006/2017)",
+        "Capacidade adaptativa AdaptaBrasil (60041)"
+      ],
+      "interpretacao_guia": "Avaliar o alcance e os limites de S como proxy de conhecimento territorial, preparando requisitos para futura integração de dados educacionais.",
+      "projecao_possivel": "Apenas sensibilidade paramétrica sobre S; projeção educacional requer etapa própria de dados.",
+      "avaliacao_presenca_metis": {
+        "fenomenos_representados": ["Acesso agregado a orientação técnica", "Participação em cooperativas/associações"],
+        "dados_fontes_disponiveis": ["IBGE Censo Agropecuário 2006/2017", "AdaptaBrasil (60041)"],
+        "indicadores_descritores_aplicaveis": ["Componente S", "Capacidade Adaptativa (60041)"],
+        "modelos_metodos_aplicaveis": ["Confronto Intramunicipal (EPS-EXP-003 com acoplamento P·S)"],
+        "representacao_indireta": ["Capacidade educacional inferida exclusivamente por orientação técnica e associativismo"],
+        "variaveis_ausentes": ["Escolaridade no campo", "Acesso e trajetórias escolares rurais", "Formação profissional e extensão plural", "Infraestrutura e conectividade escolar", "Financiamento educacional territorial"],
+        "hipoteses_examinaveis": ["Divergência entre modelos com acoplamento P·S (EPS-EXP-003) e aditivo (EPS-EXP-002) em municípios de baixo S"],
+        "hipoteses_sem_condicoes": ["Relação entre escolaridade formal, aprendizagem ou evasão rural e resiliência agroterritorial"],
+        "novas_capacidades_sugeridas": ["Etapa investigativa própria com INEP/Censo Escolar, PNAD/Censo Demográfico e redes de formação técnica"],
+        "pertinencia_conceitual": "indireta",
+        "adequacao_metodologica": "exploratoria",
+        "suficiencia_evidencias": "insuficiente_para_dimensao_educacional_ampla"
+      }
+    },
+    {
+      "id": "Q-AGROECO-AUTONOMIA",
+      "perspectiva_id": "PERSP-AGROECOLOGIA",
+      "eixos": ["EIXO-02", "EIXO-04", "EIXO-06"],
+      "titulo": "Autonomia econômica (V/G), integridade ecológica (E) e dependência de insumos",
+      "pergunta": "Municípios com maior razão produção/despesas (V/G) e maior cobertura vegetal natural (E) apresentam padrões distintos de permanência de pessoal ocupado (L) frente a municípios de alta despesa com insumos?",
+      "escala_pertinente": "Municipal (497 municípios RS)",
+      "observacao_requerida": [
+        "Descritor econômico V/G (2006/2017)",
+        "Pessoal ocupado L e razão V*/L",
+        "Cobertura vegetal natural E"
+      ],
+      "interpretacao_guia": "Verificar se V/G alto coincide com preservação de E e ocupação rural, evitando confundir extensividade de baixo investimento com agroecologia.",
+      "projecao_possivel": "Não aplicável quantitativamente sem discriminação de sistemas produtivos.",
+      "avaliacao_presenca_metis": {
+        "fenomenos_representados": ["Relação agregada receita/despesa (V/G)", "Contagem de pessoas ocupadas (L)", "Cobertura vegetal natural (E)"],
+        "dados_fontes_disponiveis": ["IBGE Censo Agropecuário 2006/2017", "SIDRA DPA"],
+        "indicadores_descritores_aplicaveis": ["V/G", "V*/L", "E", "S"],
+        "modelos_metodos_aplicaveis": ["DPA Evaluate (C++26)", "Regionalização Modo A e Modo B"],
+        "representacao_indireta": ["Autonomia frente a insumos inferida apenas pela razão agregada V/G"],
+        "variaveis_ausentes": ["Uso de agrotóxicos e fertilizantes sintéticos", "Diversidade de cultivos por estabelecimento", "Agricultura familiar vs. patronal", "Redes de comercialização curta"],
+        "hipoteses_examinaveis": ["Associação descritiva entre V/G, V*/L e E na série 2006–2017"],
+        "hipoteses_sem_condicoes": ["Transição agroecológica ou redução de toxicidade em nível de estabelecimento"],
+        "novas_capacidades_sugeridas": ["Desagregação IBGE por agricultura familiar (Pronaf/DAP/CAF)", "Indicadores de uso de insumos químicos"],
+        "pertinencia_conceitual": "indireta",
+        "adequacao_metodologica": "descritiva_preliminar",
+        "suficiencia_evidencias": "baixa_para_afirmacoes_agroecologicas_fortes"
+      }
+    },
+    {
+      "id": "Q-MOD-DESACOPLAMENTO",
+      "perspectiva_id": "PERSP-MOD-ECOLOGICA",
+      "eixos": ["EIXO-01", "EIXO-02", "EIXO-03"],
+      "titulo": "Eficiência tecnológica (V*/M), rendimento físico e conservação de cobertura natural",
+      "pergunta": "O aumento da produtividade tecnológica (V*/M) e dos rendimentos físicos (Q_i/A_i) entre 2006 e 2017 esteve associado à estabilização ou redução da cobertura vegetal natural (Delta E)?",
+      "escala_pertinente": "Municipal e Regional (RGI/RInt)",
+      "observacao_requerida": [
+        "DPA V*/M, V*/L e Q_i/A_i (soja, milho, arroz, trigo, leite)",
+        "Delta E (2006 → 2017)"
+      ],
+      "interpretacao_guia": "Testar se há indícios de desacoplamento relativo ou de efeito rebote (expansão sobre vegetação natural após ganhos de eficiência).",
+      "projecao_possivel": "Sensibilidade do operador R* variando pesos tecnológicos e físicos.",
+      "avaliacao_presenca_metis": {
+        "fenomenos_representados": ["Valor da produção por trator (V*/M)", "Rendimento físico de 8 atividades (Q_i/A_i)", "Variação decenal de cobertura natural (Delta E)"],
+        "dados_fontes_disponiveis": ["IBGE/SIDRA 2006 e 2017 (deflacionado IPCA)", "Núcleo C++26 dpa-eval"],
+        "indicadores_descritores_aplicaveis": ["V*/M", "V*/L", "Q_i/A_i", "Delta E", "Operador R*"],
+        "modelos_metodos_aplicaveis": ["DPA Evaluate", "Agregação Regional Modo B (totais primários)"],
+        "representacao_indireta": ["Capacidade tecnológica medida por contagem de tratores (proxy de capital Ks)"],
+        "variaveis_ausentes": ["Consumo de energia e combustíveis fósseis", "Emissões de GEE por unidade de produto", "Estoque de carbono"],
+        "hipoteses_examinaveis": ["Correlação empírica entre variação de V*/M ou Q_i/A_i e Delta E (2006–2017)"],
+        "hipoteses_sem_condicoes": ["Descarbonização líquida ou balanço energético territorial"],
+        "novas_capacidades_sugeridas": ["Inventários estaduais de emissões agropecuárias (SEEG/MCTI)", "Dados de matriz energética rural"],
+        "pertinencia_conceitual": "parcial_direta",
+        "adequacao_metodologica": "adequada_para_eficiencia_insuficiente_para_carbono",
+        "suficiencia_evidencias": "moderada_para_eixo_02_insuficiente_para_eixo_03"
+      }
+    }
+  ],
+  "relacoes_perspectivas": [
+    {
+      "id": "REL-MOD-VS-AGROECO-01",
+      "perspectiva_origem_id": "PERSP-MOD-ECOLOGICA",
+      "perspectiva_destino_id": "PERSP-AGROECOLOGIA",
+      "tipo_relacao": "tensao",
+      "contexto_territorial": "Sistemas produtivos em áreas de campo nativo (Pampa) ou agricultura familiar no RS",
+      "proposicao": "A elevação de V*/M e Q_i/A_i via intensificação tecnológica pode ampliar a dependência de insumos externos e reduzir V/G líquido, tensionando a autonomia produtiva e a agrobiodiversidade.",
+      "fundamentacao": "Enquanto a Modernização Ecológica prioriza eficiência por unidade de produto, a Agroecologia questiona o custo energético/financeiro dos insumos externos e os efeitos sobre biodiversidade funcional.",
+      "atribuicao": "Formulação conceitual experimental (METIS-DIR-PERSP-001)",
+      "revisavel": true,
+      "contestavel": true
+    },
+    {
+      "id": "REL-RES-AGROECO-01",
+      "perspectiva_origem_id": "PERSP-RES-SOCIOECO",
+      "perspectiva_destino_id": "PERSP-AGROECOLOGIA",
+      "tipo_relacao": "complementaridade",
+      "contexto_territorial": "Municípios sujeitos a estiagens recorrentes monitorados via INMET/SIMAGRO",
+      "proposicao": "A preservação da integridade ecológica (E) e da diversificação produtiva converge como mecanismo de amortecimento diante de choques climáticos e econômicos.",
+      "fundamentacao": "Ambas as perspectivas tratam a diversidade funcional e o capital social/organizativo como pilares de estabilidade adaptativa.",
+      "atribuicao": "Formulação conceitual experimental (METIS-DIR-PERSP-001)",
+      "revisavel": true,
+      "contestavel": true
+    },
+    {
+      "id": "REL-RES-MOD-01",
+      "perspectiva_origem_id": "PERSP-MOD-ECOLOGICA",
+      "perspectiva_destino_id": "PERSP-RES-SOCIOECO",
+      "tipo_relacao": "tensao",
+      "contexto_territorial": "Trajetórias de expansão produtiva de curto prazo (Delta P > 0) com redução de cobertura natural (Delta E < 0)",
+      "proposicao": "Ganhos rápidos de produtividade física ou do trabalho podem elevar R em formulações aditivas (EPS-EXP-002), mas reduzem a resiliência estrutural quando E atua como fator limitante (EPS-REF-001, EPS-EXP-004).",
+      "fundamentacao": "Observável diretamente no confronto intramunicipal entre modelos EPS aditivos e multiplicativos quando E decai.",
+      "atribuicao": "Formulação conceitual experimental baseada nos modelos EPS do MÉTIS",
+      "revisavel": true,
+      "contestavel": true
+    }
+  ]
+}

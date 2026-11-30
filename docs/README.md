@@ -22,7 +22,9 @@ docs/
 ├── METIS-ESP-MOD-001_v0.3.2.tex            # Especificação matemática principal dos modelos EPS
 ├── METIS-ESP-DPA-001_v0.1.0.tex            # Fundamentação científica dos descritores de produtividade (DPA)
 ├── METIS-DIR-DPA-001_v0.1.0.md             # Instrução operacional para incorporação experimental DPA
-└── METIS-REL-DPA-001_v0.1.0.md             # Relatório técnico de implementação, cobertura e verificação DPA
+├── METIS-REL-DPA-001_v0.1.0.md             # Relatório técnico de implementação, cobertura e verificação DPA
+└── METIS-DIR-PERSP-001.md                  # [METIS-DIR-PERSP-001] Incorporação experimental de Perspectivas Analíticas
+└── METIS-REL-PERSP-001.md                  # [METIS-REL-PERSP-001] Relatório de materialização e primeiro experimento (Pampa/Bagé)
 ```
 
 ---

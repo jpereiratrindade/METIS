@@ -31,6 +31,13 @@ from dpa_service import (  # noqa: E402
     consultar_regional_dpa,
     listar_catalogo_dpa,
 )
+from perspectivas_service import (  # noqa: E402
+    PerspectivaError,
+    confrontar_perspectivas,
+    investigar_cruzado,
+    listar_perspectivas,
+    obter_perspectiva,
+)
 from sincronizar_inmet import sincronizar_inmet  # noqa: E402
 
 DB_URL = os.environ.get("DATABASE_URL", "postgresql://metis:metis@127.0.0.1:5432/metis")
@@ -436,6 +443,46 @@ class MetisHandler(SimpleHTTPRequestHandler):
                 d2017 = consultar_descritores_municipios(DB_URL, ano=2017, modelo="ALL", cfg=cfg, codigo_ibge=ibge)
                 d2006 = consultar_descritores_municipios(DB_URL, ano=2006, modelo="ALL", cfg=cfg, codigo_ibge=ibge)
                 return self._json(200, {"codigo_ibge": ibge, "2017": d2017["municipios"][0] if d2017["municipios"] else None, "2006": d2006["municipios"][0] if d2006["municipios"] else None})
+            if parsed.path == "/api/v1/perspectivas":
+                qs = parse_qs(parsed.query)
+                eixo_id = qs.get("eixo", [None])[0]
+                return self._json(200, listar_perspectivas(DB_URL, eixo_id=eixo_id))
+            if parsed.path == "/api/v1/perspectivas/confronto":
+                qs = parse_qs(parsed.query)
+                eixo_id = qs.get("eixo", [None])[0]
+                return self._json(200, confrontar_perspectivas(DB_URL, eixo_id=eixo_id))
+            if parsed.path.startswith("/api/v1/perspectivas/") and parsed.path.endswith("/presenca"):
+                pid = parsed.path.split("/")[-2]
+                qs = parse_qs(parsed.query)
+                questao_id = qs.get("questao_id", [None])[0]
+                ibge = qs.get("codigo_ibge", [None])[0]
+                if ibge is not None and (len(ibge) != 7 or not ibge.isdigit()):
+                    return self._json(400, {"erro": "codigo_ibge inválido"})
+                ano = int(qs.get("ano", ["2017"])[0])
+                if ano not in (2006, 2017):
+                    return self._json(400, {"erro": "ano deve ser 2006 ou 2017"})
+                modelo = qs.get("modelo", [None])[0]
+                incluir_dpa = qs.get("incluir_dpa", ["1"])[0] != "0"
+                return self._json(
+                    200,
+                    investigar_cruzado(
+                        DB_URL,
+                        perspectiva_id=pid,
+                        questao_id=questao_id,
+                        codigo_ibge=ibge,
+                        ano=ano,
+                        modelo=modelo,
+                        incluir_dpa=incluir_dpa,
+                    ),
+                )
+            if parsed.path.startswith("/api/v1/perspectivas/"):
+                pid = parsed.path[len("/api/v1/perspectivas/"):].strip("/")
+                if not pid or "/" in pid:
+                    return self._json(400, {"erro": "perspectiva_id inválido"})
+                return self._json(200, obter_perspectiva(DB_URL, pid))
+        except PerspectivaError as exc:
+            status = 404 if "NAO_ENCONTRAD" in exc.code else 400
+            return self._json(status, {"erro": exc.message, "codigo": exc.code})
         except (psycopg.Error, ValueError) as exc:
             return self._json(503, {"erro": "API temporariamente indisponível", "detalhe": str(exc)})
         return super().do_GET()
