@@ -702,13 +702,38 @@ def investigar_modernizacao_ecologica(
 
     modelo_eps_obs = None
     if modelo:
-        av06 = m06.get("avaliacao") or {}
-        av17 = m17.get("avaliacao") or {}
-        modelo_eps_obs = {
-            "modelo_id": modelo,
-            "ano_2006": {"r": av06.get("resiliencia"), "e": av06.get("ecologica"), "p": av06.get("produtiva"), "s": av06.get("social")},
-            "ano_2017": {"r": av17.get("resiliencia"), "e": av17.get("ecologica"), "p": av17.get("produtiva"), "s": av17.get("social")},
-        }
+        if modelo == "EPS-REF-001":
+            with psycopg.connect(db_url, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT e.ano_referencia, r.resiliencia AS r, r.ecologica_multiplicador AS e,
+                               r.produtiva AS p, r.social AS s
+                        FROM resultados_experimentais r
+                        JOIN execucoes_experimentais e ON e.id = r.execucao_id
+                        WHERE r.codigo_ibge = %s AND e.modelo_id = 'EPS-REF-001'
+                          AND e.ano_referencia IN (2006, 2017)
+                          AND e.versao_modelo = '0.2.0'
+                        ORDER BY e.ano_referencia, r.criado_em DESC;
+                        """,
+                        (codigo_ibge,),
+                    )
+                    por_ano = {int(row["ano_referencia"]): row for row in cur.fetchall()}
+            r06 = por_ano.get(2006, {})
+            r17 = por_ano.get(2017, {})
+            modelo_eps_obs = {
+                "modelo_id": modelo,
+                "ano_2006": {"r": r06.get("r"), "e": r06.get("e"), "p": r06.get("p"), "s": r06.get("s")},
+                "ano_2017": {"r": r17.get("r"), "e": r17.get("e"), "p": r17.get("p"), "s": r17.get("s")},
+            }
+        else:
+            av06 = m06.get("avaliacao") or {}
+            av17 = m17.get("avaliacao") or {}
+            modelo_eps_obs = {
+                "modelo_id": modelo,
+                "ano_2006": {"r": av06.get("resiliencia"), "e": av06.get("ecologica"), "p": av06.get("produtiva"), "s": av06.get("social")},
+                "ano_2017": {"r": av17.get("resiliencia"), "e": av17.get("ecologica"), "p": av17.get("produtiva"), "s": av17.get("social")},
+            }
 
     return _json_safe(
         {

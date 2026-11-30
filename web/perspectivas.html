@@ -472,6 +472,25 @@
       <div class="kpi-unit">Pastagem + mata natural / área total</div>
     `;
     grid.appendChild(boxCob);
+
+    const modEps = obs.modelo_eps_opcional;
+    if (modEps && modEps.ano_2017) {
+      const r06 = modEps.ano_2006 ? modEps.ano_2006.r : null;
+      const r17 = modEps.ano_2017.r;
+      const dpR = (r06 != null && r17 != null && Math.abs(r06) > 1e-12) ? ((r17 - r06) / Math.abs(r06) * 100.0) : null;
+      const corR = dpR == null ? "#64748b" : (dpR >= 0 ? "#166534" : "#b91c1c");
+      const boxEps = document.createElement("div");
+      boxEps.className = "kpi-box";
+      boxEps.style.borderColor = "#0284c7";
+      boxEps.style.background = "#f0f9ff";
+      boxEps.innerHTML = `
+        <div class="kpi-label">Modelo ${esc(modEps.modelo_id)} (R)</div>
+        <div class="kpi-val">${fmtNum(r17, 2)}</div>
+        <div class="kpi-delta" style="color:${corR};">${dpR != null ? (dpR >= 0 ? "+" : "") + fmtNum(dpR, 1) + "% (2006→2017)" : "—"}</div>
+        <div class="kpi-unit">E=${fmtNum(modEps.ano_2017.e, 2)} · P=${fmtNum(modEps.ano_2017.p, 1)} · S=${fmtNum(modEps.ano_2017.s, 1)}</div>
+      `;
+      grid.appendChild(boxEps);
+    }
   }
 
   function renderChartDelta(data) {
@@ -482,6 +501,12 @@
     }));
     const uso = obs.uso_terra_cobertura || {};
     items.push({ label: "Cobertura Natural (%)", val: uso.delta_cobertura_pct });
+    const modEps = obs.modelo_eps_opcional;
+    if (modEps && modEps.ano_2006 && modEps.ano_2017 && modEps.ano_2006.r != null && modEps.ano_2017.r != null) {
+      const r06 = Number(modEps.ano_2006.r);
+      const r17 = Number(modEps.ano_2017.r);
+      items.push({ label: `${modEps.modelo_id} (R)`, val: Math.abs(r06) > 1e-12 ? ((r17 - r06) / Math.abs(r06) * 100.0) : null });
+    }
 
     const maxAbs = Math.max(25, ...items.map(x => x.val != null ? Math.abs(x.val) : 0));
     const w = 460, rowH = 30, padL = 175, padR = 55, h = items.length * rowH + 24;
