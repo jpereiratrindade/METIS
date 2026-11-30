@@ -327,6 +327,7 @@
         <p class="persp-subtitle">Filtre pelos seis espaços temáticos abertos ou selecione diretamente uma perspectiva científica para examinar sua fundamentação e lacunas.</p>
 
         <div class="eixos-bar" id="eixosBar" role="group" aria-label="Filtrar por eixo temático"></div>
+        <div id="eixoResumoBox" style="display:none; margin-bottom:14px; padding:10px 14px; background:#f8fafc; border-left:3px solid var(--teal); border-radius:0 8px 8px 0; font-size:0.83rem; color:#334155;"></div>
         <div class="persp-grid" id="perspectivasGrid" aria-live="polite"></div>
       </section>
 
@@ -458,6 +459,7 @@
   async function carregarCatalogo(eixoId) {
     const url = eixoId ? `api/v1/perspectivas?eixo=${encodeURIComponent(eixoId)}` : "api/v1/perspectivas";
     const resp = await fetch(url);
+    if (!resp.ok) return;
     catalogo = await resp.json();
     renderEixos();
     renderPerspectivas();
@@ -465,11 +467,15 @@
     if (catalogo.perspectivas && catalogo.perspectivas.length > 0) {
       const existe = catalogo.perspectivas.find(p => p.id === perspectivaAtiva);
       await selecionarPerspectiva(existe ? existe.id : catalogo.perspectivas[0].id);
+    } else {
+      document.getElementById("detalhePerspectivaCard").hidden = true;
+      document.getElementById("cruzamentoCard").hidden = true;
     }
   }
 
   function renderEixos() {
     eixosBar.innerHTML = "";
+    const resumoBox = document.getElementById("eixoResumoBox");
     const btnTodos = document.createElement("button");
     btnTodos.type = "button";
     btnTodos.className = "eixo-chip" + (eixoAtivo === "" ? " active" : "");
@@ -477,7 +483,9 @@
     btnTodos.onclick = () => { eixoAtivo = ""; carregarCatalogo(""); };
     eixosBar.appendChild(btnTodos);
 
+    let eixoObj = null;
     for (const e of (catalogo.eixos_tematicos || [])) {
+      if (e.id === eixoAtivo) eixoObj = e;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "eixo-chip" + (eixoAtivo === e.id ? " active" : "");
@@ -486,17 +494,35 @@
       btn.onclick = () => { eixoAtivo = e.id; carregarCatalogo(e.id); };
       eixosBar.appendChild(btn);
     }
+
+    if (eixoObj) {
+      const nPersp = (catalogo.perspectivas || []).length;
+      resumoBox.style.display = "block";
+      resumoBox.innerHTML = `<strong>${esc(eixoObj.nome)}:</strong> ${esc(eixoObj.espaco_analise)} · <em>Projeção:</em> ${esc(eixoObj.possibilidades_projecao)} <strong>(${nPersp} perspectiva(s) vinculada(s) — clique em uma abaixo para inspecionar)</strong>`;
+    } else {
+      resumoBox.style.display = "none";
+    }
   }
 
   function renderPerspectivas() {
     perspGrid.innerHTML = "";
-    for (const p of (catalogo.perspectivas || [])) {
+    const lista = catalogo.perspectivas || [];
+    if (!lista.length) {
+      perspGrid.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">Nenhuma perspectiva formal vinculada diretamente a este eixo no catálogo piloto atual (lacuna de cobertura do catálogo).</p>`;
+      return;
+    }
+    for (const p of lista) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "persp-selector" + (p.id === perspectivaAtiva ? " active" : "");
+      const enfoqueObj = eixoAtivo ? (p.eixos || []).find(ex => ex.eixo_id === eixoAtivo) : null;
+      const enfoqueHtml = enfoqueObj && enfoqueObj.enfoque
+        ? `<div style="margin-top:6px; font-size:0.76rem; color:#0f766e;"><strong>Enfoque no eixo:</strong> ${esc(enfoqueObj.enfoque)}</div>`
+        : "";
       btn.innerHTML = `
         <h3>${esc(p.nome)}</h3>
         <p>${esc(p.subtitulo || "")}</p>
+        ${enfoqueHtml}
         <div style="margin-top:8px; font-size:0.74rem; color:var(--teal); font-weight:700;">
           ${(p.questoes_resumo || []).length} questão(ões) · v${esc(p.versao)}
         </div>
