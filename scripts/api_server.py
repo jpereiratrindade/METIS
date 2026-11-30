@@ -35,6 +35,7 @@ from perspectivas_service import (  # noqa: E402
     PerspectivaError,
     confrontar_perspectivas,
     investigar_cruzado,
+    investigar_modernizacao_ecologica,
     listar_perspectivas,
     obter_perspectiva,
 )
@@ -451,6 +452,14 @@ class MetisHandler(SimpleHTTPRequestHandler):
                 qs = parse_qs(parsed.query)
                 eixo_id = qs.get("eixo", [None])[0]
                 return self._json(200, confrontar_perspectivas(DB_URL, eixo_id=eixo_id))
+            if parsed.path == "/api/v1/perspectivas/PERSP-MOD-ECOLOGICA/bancada":
+                qs = parse_qs(parsed.query)
+                ibge = qs.get("codigo_ibge", ["4301602"])[0]
+                if not ibge or len(ibge) != 7 or not ibge.isdigit():
+                    return self._json(400, {"erro": "codigo_ibge inválido"})
+                fis_id = qs.get("fis_id", ["fis_soja_t_ha"])[0]
+                modelo = qs.get("modelo", [None])[0] or None
+                return self._json(200, investigar_modernizacao_ecologica(DB_URL, codigo_ibge=ibge, fis_id=fis_id, modelo=modelo))
             if parsed.path.startswith("/api/v1/perspectivas/") and parsed.path.endswith("/presenca"):
                 pid = parsed.path.split("/")[-2]
                 qs = parse_qs(parsed.query)

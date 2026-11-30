@@ -4,20 +4,20 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="theme-color" content="#071e38"/>
-  <meta name="description" content="MÉTIS — Laboratório de Investigação Territorial: Perspectivas Analíticas, Cobertura Empírica e Investigação Cruzada"/>
-  <title>MÉTIS · Perspectivas Analíticas</title>
+  <meta name="description" content="MÉTIS — Laboratório de Investigação Territorial: Bancada de Modernização Ecológica (2006–2017)"/>
+  <title>MÉTIS · Perspectivas Analíticas (Bancada Territorial)</title>
   <link rel="stylesheet" href="style.css"/>
   <style>
     .persp-card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 24px 28px;
-      margin-bottom: 22px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
     .persp-title {
-      font-size: 1.25rem;
+      font-size: 1.18rem;
       font-weight: 800;
       color: var(--navy);
       margin: 0 0 6px;
@@ -27,14 +27,14 @@
       flex-wrap: wrap;
     }
     .persp-subtitle {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--muted);
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       line-height: 1.5;
     }
     .badge-exp {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -44,111 +44,22 @@
       color: #0369a1;
       border: 1px solid #bae6fd;
     }
-    .badge-gap {
-      background: #fef3c7;
-      color: #92400e;
-      border-color: #fde68a;
-    }
-    .badge-ok {
-      background: #dcfce7;
-      color: #166534;
-      border-color: #bbf7d0;
-    }
-    .badge-tensao {
-      background: #fee2e2;
-      color: #991b1b;
-      border-color: #fecaca;
-    }
-    .eixos-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .eixo-chip {
-      border: 1px solid var(--line);
-      background: #f8fafc;
-      color: var(--navy);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .eixo-chip:hover {
-      background: #eef2f7;
-      border-color: var(--teal);
-    }
-    .eixo-chip.active {
-      background: var(--navy);
-      color: #ffffff;
-      border-color: var(--navy);
-    }
-    .persp-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    .persp-selector {
-      border: 1px solid var(--line);
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 16px;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s ease;
-    }
-    .persp-selector:hover {
-      border-color: var(--teal);
-      transform: translateY(-1px);
-    }
-    .persp-selector.active {
-      border-color: var(--navy);
-      box-shadow: 0 0 0 2px rgba(7, 30, 56, 0.12);
-      background: #f8fafc;
-    }
-    .persp-selector h3 {
-      margin: 0 0 6px;
-      font-size: 0.98rem;
-      color: var(--navy);
-    }
-    .persp-selector p {
-      margin: 0;
-      font-size: 0.8rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-    .tri-dim-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin-top: 14px;
-    }
-    .dim-box {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 16px 18px;
-      background: #fafbfc;
-    }
-    .dim-box h4 {
-      margin: 0 0 10px;
-      font-size: 0.92rem;
-      color: var(--navy);
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 6px;
-    }
-    .dim-box ul {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 0.82rem;
-      color: #334155;
-      line-height: 1.5;
+    .badge-gap { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .badge-ok { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .badge-tensao { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .epistemic-banner {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.81rem;
+      color: #0c4a6e;
+      margin-bottom: 16px;
+      line-height: 1.45;
     }
     .cruzamento-controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
       padding: 14px;
@@ -158,7 +69,7 @@
     }
     .cruzamento-controls label {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 4px;
@@ -173,46 +84,102 @@
       font-size: 0.84rem;
       color: var(--navy);
     }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; color: var(--navy); }
+    .kpi-delta { font-size: 0.78rem; font-weight: 700; margin-top: 3px; }
+    .kpi-unit { font-size: 0.71rem; color: #64748b; margin-top: 2px; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .chart-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+    .chart-box h3 {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: var(--navy);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      margin-top: 8px;
+    }
+    .data-table th, .data-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .data-table th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+    .tri-dim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .dim-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fafbfc;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+    .dim-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      color: var(--navy);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 5px;
+    }
+    .dim-box ul { margin: 0; padding-left: 18px; line-height: 1.5; }
+    details.comp-details {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 22px;
+      margin-bottom: 20px;
+    }
+    details.comp-details summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 0.96rem;
+    }
     .relacao-item {
       border-left: 4px solid var(--teal);
       background: #f8fafc;
-      padding: 14px 16px;
+      padding: 12px 14px;
       border-radius: 0 8px 8px 0;
-      margin-bottom: 12px;
+      margin-top: 10px;
     }
     .relacao-item.tensao { border-left-color: #dc2626; }
     .relacao-item.complementaridade { border-left-color: #16a34a; }
-    .epistemic-banner {
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-size: 0.82rem;
-      color: #0c4a6e;
-      margin-bottom: 18px;
-      line-height: 1.45;
-    }
-    .kv-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .kv-item {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-    .kv-item span {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-    .kv-item strong {
-      font-size: 0.92rem;
-      color: var(--navy);
-    }
   </style>
 </head>
 <body>
@@ -273,11 +240,11 @@
 
     <div class="navlabel">ACESSO PÚBLICO ABERTO</div>
     <div class="sidebar-model-nav">
-      <a class="sidebar-doc-link" href="api/v1/perspectivas" target="_blank">
-        <span>🔭 API: Perspectivas Analíticas</span>
+      <a class="sidebar-doc-link" href="api/v1/perspectivas/PERSP-MOD-ECOLOGICA/bancada?codigo_ibge=4301602" target="_blank">
+        <span>🔬 API: Bancada Mod. Ecológica</span>
       </a>
-      <a class="sidebar-doc-link" href="api/v1/perspectivas/confronto" target="_blank">
-        <span>⚖️ API: Confronto de Perspectivas</span>
+      <a class="sidebar-doc-link" href="api/v1/perspectivas" target="_blank">
+        <span>🔭 API: Catálogo Perspectivas</span>
       </a>
       <a class="sidebar-doc-link" href="api/v1/dpa/catalogo" target="_blank">
         <span>🧪 API: Catálogo DPA</span>
@@ -292,147 +259,137 @@
         <span class="crumb-slash">/</span>
         <span>Laboratório de Investigação Territorial</span>
         <span class="crumb-slash">/</span>
-        <strong>Perspectivas Analíticas</strong>
+        <strong>Bancada: Modernização Ecológica</strong>
       </div>
       <div class="topbar-right">
         <div class="top-status">
           <span class="status-pulse"></span>
-          <span>METIS-DIR-PERSP-001 · Experimental</span>
+          <span>METIS-DIR-PERSP-001 · C++26 + DPA + IBGE</span>
         </div>
       </div>
     </header>
 
     <main id="app">
-    <div style="padding: 8px 4px; max-width: 1220px;">
-      <header style="margin-bottom: 18px;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
-          <div>
-            <span class="badge-exp">Laboratório de Investigação Territorial · METIS-DIR-PERSP-001</span>
-            <h1 style="margin: 8px 0 4px; font-size: 1.65rem; color: var(--navy);">Perspectivas Analíticas &amp; Cobertura Epistêmica</h1>
-            <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">
-              Referenciais teóricos autônomos para interrogar o território, avaliar a presença empírica no MÉTIS e confrontar interpretações sem ranqueamento municipal.
-            </p>
-          </div>
-        </div>
-      </header>
+      <div style="padding: 8px 4px; max-width: 1240px;">
+        <header style="margin-bottom: 14px;">
+          <span class="badge-exp">Caso Experimental 01 · Modernização Ecológica</span>
+          <h1 style="margin: 6px 0 4px; font-size: 1.55rem; color: var(--navy);">Investigação Territorial da Modernização Ecológica (2006 → 2017)</h1>
+          <p style="margin: 0; color: var(--muted); font-size: 0.88rem;">
+            Bancada empírica para examinar relações entre produtividades (trabalho, tecnológica, econômica, física), uso da terra e cobertura vegetal natural nos municípios do RS.
+          </p>
+        </header>
 
-      <div class="epistemic-banner" role="note">
-        <strong>Estatuto Epistêmico:</strong> A incorporação de um referencial teórico não implica adesão institucional nem validação automática.
-        Os dados empíricos (<em>Observação</em>), as hipóteses explicativas (<em>Interpretação</em>) e os cenários exploratórios (<em>Projeção</em>) são mantidos estritamente separados.
+        <div class="epistemic-banner" role="note">
+          <strong>Separação Epistêmica:</strong> Os valores monetários de 2006 estão deflacionados pelo IPCA para reais de 2017 via núcleo C++26 (<code>dpa-eval</code>).
+          Associações observadas entre produtividade e cobertura natural <strong>não constituem prova causal</strong> nem ranqueamento entre municípios.
+        </div>
+
+        <!-- CONTROLES DA BANCADA -->
+        <section class="persp-card" aria-labelledby="sec-bancada">
+          <h2 class="persp-title" id="sec-bancada">1. Parâmetros da Investigação Territorial</h2>
+          <div class="cruzamento-controls">
+            <div>
+              <label for="selMunicipio">Município (RS 497)</label>
+              <select id="selMunicipio">
+                <option value="4301602">Bagé (4301602)</option>
+              </select>
+            </div>
+            <div>
+              <label for="selFisica">Produtividade Física (Q_i / A_i)</label>
+              <select id="selFisica">
+                <option value="fis_soja_t_ha">Soja em grão (t/ha)</option>
+                <option value="fis_milho_t_ha">Milho em grão (t/ha)</option>
+                <option value="fis_arroz_t_ha">Arroz em casca (t/ha)</option>
+                <option value="fis_trigo_t_ha">Trigo em grão (t/ha)</option>
+                <option value="fis_feijao_preto_t_ha">Feijão preto (t/ha)</option>
+                <option value="fis_fumo_t_ha">Fumo em folha seca (t/ha)</option>
+                <option value="fis_mandioca_t_ha">Mandioca (t/ha)</option>
+                <option value="fis_leite_l_vaca">Leite de vaca (litros/vaca)</option>
+              </select>
+            </div>
+            <div>
+              <label for="selModelo">Modelo EPS (Opcional)</label>
+              <select id="selModelo">
+                <option value="">Não calcular R (foco em DPA e uso da terra)</option>
+                <option value="EPS-REF-001">EPS-REF-001 (Referência)</option>
+                <option value="EPS-EXP-002">EPS-EXP-002 (Aditivo Linear)</option>
+                <option value="EPS-EXP-003">EPS-EXP-003 (Sinergia P·S)</option>
+                <option value="EPS-EXP-004">EPS-EXP-004 (Autônomo k)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="kpi-grid" id="kpiGrid" aria-live="polite"></div>
+
+          <!-- GRÁFICOS ANALÍTICOS -->
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3>Trajetória Comparada 2006 → 2017 (Variação %)</h3>
+              <div id="chartDeltaSvg"></div>
+            </div>
+            <div class="chart-box">
+              <h3>Uso da Terra e Cobertura Vegetal Natural (2006 vs 2017)</h3>
+              <div id="chartUsoTerraSvg"></div>
+            </div>
+          </div>
+
+          <!-- TABELA DETALHADA -->
+          <h3 style="margin: 8px 0 6px; font-size: 0.94rem; color: var(--navy);">Série Comparada 2006 × 2017 (Valores, Unidades, Fontes e Comparabilidade)</h3>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="tabelaComparada">
+              <thead>
+                <tr>
+                  <th>Indicador</th>
+                  <th>2006 (IPCA 2017)</th>
+                  <th>2017</th>
+                  <th>Variação</th>
+                  <th>Unidade &amp; Fonte</th>
+                  <th>Comparabilidade</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="modeloEpsResumo" style="margin-top:12px; font-size:0.82rem; color:#334155;"></div>
+        </section>
+
+        <!-- AUDITORIA E LEITURA ANALÍTICA -->
+        <section class="persp-card" aria-labelledby="sec-auditoria">
+          <h2 class="persp-title" id="sec-auditoria">2. Auditoria de Dados, Leitura Não-Causal e Lacunas</h2>
+          <div class="tri-dim-grid">
+            <div class="dim-box">
+              <h4>Leitura Analítica (Observação Comparada)</h4>
+              <ul id="listaSinais"></ul>
+              <p id="estatutoLeitura" style="margin:8px 0 0; font-size:0.76rem; color:#64748b;"></p>
+            </div>
+            <div class="dim-box">
+              <h4>Qualidade &amp; Comparabilidade na Consulta</h4>
+              <ul id="listaLacunasConsulta"></ul>
+            </div>
+            <div class="dim-box">
+              <h4>Questões Sem Condições de Resposta Hoje</h4>
+              <ul id="listaSemResposta"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- FUNDAMENTAÇÃO COMPLEMENTAR (COLAPSÁVEL) -->
+        <details class="comp-details" id="detalhesComplementares">
+          <summary>Fundamentação Conceitual, Bibliográfica e Outras Perspectivas do Catálogo (consulta complementar)</summary>
+          <div id="conteudoComplementar" style="margin-top: 14px; font-size: 0.84rem; color: #334155;">
+            Carregando metadados complementares...
+          </div>
+        </details>
       </div>
-
-      <!-- 1. Eixos Temáticos & Seleção de Perspectiva -->
-      <section class="persp-card" aria-labelledby="sec-eixos">
-        <h2 class="persp-title" id="sec-eixos">1. Eixos Temáticos &amp; Referenciais Incorporados</h2>
-        <p class="persp-subtitle">Filtre pelos seis espaços temáticos abertos ou selecione diretamente uma perspectiva científica para examinar sua fundamentação e lacunas.</p>
-
-        <div class="eixos-bar" id="eixosBar" role="group" aria-label="Filtrar por eixo temático"></div>
-        <div id="eixoResumoBox" style="display:none; margin-bottom:14px; padding:10px 14px; background:#f8fafc; border-left:3px solid var(--teal); border-radius:0 8px 8px 0; font-size:0.83rem; color:#334155;"></div>
-        <div class="persp-grid" id="perspectivasGrid" aria-live="polite"></div>
-      </section>
-
-      <!-- 2. Objeto Científico Selecionado -->
-      <section class="persp-card" id="detalhePerspectivaCard" aria-labelledby="sec-detalhe" hidden>
-        <h2 class="persp-title" id="sec-detalhe">
-          <span id="detNome"></span>
-          <span class="badge-exp" id="detVersao"></span>
-        </h2>
-        <p class="persp-subtitle" id="detSubtitulo"></p>
-        <p id="detIdentidade" style="font-size:0.88rem; line-height:1.55; color:#1e293b; margin-bottom:16px;"></p>
-
-        <div class="tri-dim-grid">
-          <div class="dim-box">
-            <h4>Referências Bibliográficas</h4>
-            <ul id="detRefs"></ul>
-          </div>
-          <div class="dim-box">
-            <h4>Escalas &amp; Métodos Investigativos</h4>
-            <ul id="detMetodos"></ul>
-          </div>
-          <div class="dim-box">
-            <h4>Limitações, Incertezas &amp; Educação</h4>
-            <ul id="detLimites"></ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. Investigação Cruzada & Avaliação da Presença no MÉTIS -->
-      <section class="persp-card" id="cruzamentoCard" aria-labelledby="sec-cruzamento" hidden>
-        <h2 class="persp-title" id="sec-cruzamento">2. Investigação Cruzada &amp; Presença no MÉTIS</h2>
-        <p class="persp-subtitle">
-          Selecione independentemente a questão, o município (opcional), o ano e um modelo EPS (opcional — o cálculo de <em>R</em> não é obrigatório).
-        </p>
-
-        <div class="cruzamento-controls">
-          <div>
-            <label for="selQuestao">Questão de Investigação</label>
-            <select id="selQuestao"></select>
-          </div>
-          <div>
-            <label for="selMunicipio">Município (Opcional · RS 497)</label>
-            <select id="selMunicipio">
-              <option value="">Escopo Estadual (sem município)</option>
-            </select>
-          </div>
-          <div>
-            <label for="selAno">Período de Referência</label>
-            <select id="selAno">
-              <option value="2017">Censo Agropecuário 2017</option>
-              <option value="2006">Censo Agropecuário 2006</option>
-            </select>
-          </div>
-          <div>
-            <label for="selModelo">Modelo EPS (Opcional)</label>
-            <select id="selModelo">
-              <option value="">Não calcular R (apenas observação)</option>
-              <option value="EPS-REF-001">EPS-REF-001 (Referência)</option>
-              <option value="EPS-EXP-002">EPS-EXP-002 (Aditivo Linear)</option>
-              <option value="EPS-EXP-003">EPS-EXP-003 (Sinergia P·S)</option>
-              <option value="EPS-EXP-004">EPS-EXP-004 (Autônomo k)</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="questaoPerguntaBox" style="background:#f8fafc; border-left:4px solid var(--navy); padding:12px 16px; border-radius:0 8px 8px 0; margin-bottom:14px; font-size:0.88rem; color:var(--navy);"></div>
-
-        <div class="tri-dim-grid">
-          <div class="dim-box">
-            <h4>Observação — O que existe no MÉTIS?</h4>
-            <div id="blocoObservacao" style="font-size:0.82rem; color:#334155;"></div>
-          </div>
-          <div class="dim-box">
-            <h4>Interpretação — Presença &amp; Lacunas</h4>
-            <div id="blocoInterpretacao" style="font-size:0.82rem; color:#334155;"></div>
-          </div>
-          <div class="dim-box">
-            <h4>Projeção — Possibilidades &amp; Limites</h4>
-            <div id="blocoProjecao" style="font-size:0.82rem; color:#334155;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. Confronto entre Perspectivas -->
-      <section class="persp-card" aria-labelledby="sec-confronto">
-        <h2 class="persp-title" id="sec-confronto">3. Confronto entre Perspectivas (Proposições Contestáveis)</h2>
-        <p class="persp-subtitle">Relações de sinergia, tensão, contradição ou complementaridade registradas com contexto territorial, fundamentação e atribuição explícita.</p>
-        <div id="confrontoLista"></div>
-      </section>
-    </div>
     </main>
   </div>
 </div>
 
 <script>
 (function () {
-  let catalogo = null;
-  let eixoAtivo = "";
-  let perspectivaAtiva = null;
-
-  const eixosBar = document.getElementById("eixosBar");
-  const perspGrid = document.getElementById("perspectivasGrid");
-  const selQuestao = document.getElementById("selQuestao");
   const selMunicipio = document.getElementById("selMunicipio");
-  const selAno = document.getElementById("selAno");
+  const selFisica = document.getElementById("selFisica");
   const selModelo = document.getElementById("selModelo");
 
   function esc(str) {
@@ -441,226 +398,241 @@
     return d.innerHTML;
   }
 
+  function fmtNum(v, dec = 2) {
+    if (v == null || !Number.isFinite(Number(v))) return "—";
+    return Number(v).toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
   async function carregarMunicipios() {
     try {
       const resp = await fetch("api/v1/evidencias/resumo");
       if (!resp.ok) return;
       const data = await resp.json();
       const lista = (data.municipios || []).slice().sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt-BR"));
+      selMunicipio.innerHTML = "";
       for (const m of lista) {
         const opt = document.createElement("option");
         opt.value = m.codigo_ibge;
         opt.textContent = `${m.nome} (${m.codigo_ibge})`;
+        if (m.codigo_ibge === "4301602") opt.selected = true;
         selMunicipio.appendChild(opt);
       }
     } catch (_) {}
   }
 
-  async function carregarCatalogo(eixoId) {
-    const url = eixoId ? `api/v1/perspectivas?eixo=${encodeURIComponent(eixoId)}` : "api/v1/perspectivas";
-    const resp = await fetch(url);
-    if (!resp.ok) return;
-    catalogo = await resp.json();
-    renderEixos();
-    renderPerspectivas();
-    renderConfronto(catalogo.relacoes_perspectivas || []);
-    if (catalogo.perspectivas && catalogo.perspectivas.length > 0) {
-      const existe = catalogo.perspectivas.find(p => p.id === perspectivaAtiva);
-      await selecionarPerspectiva(existe ? existe.id : catalogo.perspectivas[0].id);
-    } else {
-      document.getElementById("detalhePerspectivaCard").hidden = true;
-      document.getElementById("cruzamentoCard").hidden = true;
-    }
-  }
-
-  function renderEixos() {
-    eixosBar.innerHTML = "";
-    const resumoBox = document.getElementById("eixoResumoBox");
-    const btnTodos = document.createElement("button");
-    btnTodos.type = "button";
-    btnTodos.className = "eixo-chip" + (eixoAtivo === "" ? " active" : "");
-    btnTodos.textContent = "Todos os eixos (6)";
-    btnTodos.onclick = () => { eixoAtivo = ""; carregarCatalogo(""); };
-    eixosBar.appendChild(btnTodos);
-
-    let eixoObj = null;
-    for (const e of (catalogo.eixos_tematicos || [])) {
-      if (e.id === eixoAtivo) eixoObj = e;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "eixo-chip" + (eixoAtivo === e.id ? " active" : "");
-      btn.textContent = `${e.ordem}. ${e.nome}`;
-      btn.title = e.espaco_analise;
-      btn.onclick = () => { eixoAtivo = e.id; carregarCatalogo(e.id); };
-      eixosBar.appendChild(btn);
-    }
-
-    if (eixoObj) {
-      const nPersp = (catalogo.perspectivas || []).length;
-      resumoBox.style.display = "block";
-      resumoBox.innerHTML = `<strong>${esc(eixoObj.nome)}:</strong> ${esc(eixoObj.espaco_analise)} · <em>Projeção:</em> ${esc(eixoObj.possibilidades_projecao)} <strong>(${nPersp} perspectiva(s) vinculada(s) — clique em uma abaixo para inspecionar)</strong>`;
-    } else {
-      resumoBox.style.display = "none";
-    }
-  }
-
-  function renderPerspectivas() {
-    perspGrid.innerHTML = "";
-    const lista = catalogo.perspectivas || [];
-    if (!lista.length) {
-      perspGrid.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">Nenhuma perspectiva formal vinculada diretamente a este eixo no catálogo piloto atual (lacuna de cobertura do catálogo).</p>`;
-      return;
-    }
-    for (const p of lista) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "persp-selector" + (p.id === perspectivaAtiva ? " active" : "");
-      const enfoqueObj = eixoAtivo ? (p.eixos || []).find(ex => ex.eixo_id === eixoAtivo) : null;
-      const enfoqueHtml = enfoqueObj && enfoqueObj.enfoque
-        ? `<div style="margin-top:6px; font-size:0.76rem; color:#0f766e;"><strong>Enfoque no eixo:</strong> ${esc(enfoqueObj.enfoque)}</div>`
-        : "";
-      btn.innerHTML = `
-        <h3>${esc(p.nome)}</h3>
-        <p>${esc(p.subtitulo || "")}</p>
-        ${enfoqueHtml}
-        <div style="margin-top:8px; font-size:0.74rem; color:var(--teal); font-weight:700;">
-          ${(p.questoes_resumo || []).length} questão(ões) · v${esc(p.versao)}
-        </div>
-      `;
-      btn.onclick = () => selecionarPerspectiva(p.id);
-      perspGrid.appendChild(btn);
-    }
-  }
-
-  async function selecionarPerspectiva(id) {
-    perspectivaAtiva = id;
-    renderPerspectivas();
-    const resp = await fetch(`api/v1/perspectivas/${encodeURIComponent(id)}`);
-    const p = await resp.json();
-
-    document.getElementById("detalhePerspectivaCard").hidden = false;
-    document.getElementById("cruzamentoCard").hidden = false;
-    document.getElementById("detNome").textContent = p.nome;
-    document.getElementById("detVersao").textContent = `v${p.versao} · ${p.id}`;
-    document.getElementById("detSubtitulo").textContent = p.subtitulo || "";
-    document.getElementById("detIdentidade").textContent = p.identidade_conceitual || "";
-
-    const refsUl = document.getElementById("detRefs");
-    refsUl.innerHTML = (p.referencias_bibliograficas || []).map(r =>
-      `<li><strong>${esc(r.autor)} (${esc(r.ano)}):</strong> ${esc(r.titulo)} <em>(${esc(r.veiculo)})</em></li>`
-    ).join("");
-
-    const metUl = document.getElementById("detMetodos");
-    const escalasTxt = (p.escalas && p.escalas.espacial) ? `<li><strong>Escalas espaciais:</strong> ${esc(p.escalas.espacial.join("; "))}</li>` : "";
-    metUl.innerHTML = escalasTxt + (p.metodos_investigativos || []).map(m => `<li>${esc(m)}</li>`).join("");
-
-    const limUl = document.getElementById("detLimites");
-    const edu = p.dimensao_educacao || {};
-    const eduHtml = edu.lacuna_atual ? `<li><strong>Educação (transversal):</strong> ${esc(edu.lacuna_atual)}</li>` : "";
-    limUl.innerHTML = (p.limitacoes_incertezas || []).map(l => `<li>${esc(l)}</li>`).join("") + eduHtml;
-
-    selQuestao.innerHTML = "";
-    for (const q of (p.questoes_investigacao || [])) {
-      const opt = document.createElement("option");
-      opt.value = q.id;
-      opt.textContent = q.titulo;
-      selQuestao.appendChild(opt);
-    }
-    await atualizarCruzamento();
-  }
-
-  async function atualizarCruzamento() {
-    if (!perspectivaAtiva) return;
-    const params = new URLSearchParams();
-    if (selQuestao.value) params.set("questao_id", selQuestao.value);
-    if (selMunicipio.value) params.set("codigo_ibge", selMunicipio.value);
-    params.set("ano", selAno.value);
+  async function atualizarBancada() {
+    const params = new URLSearchParams({
+      codigo_ibge: selMunicipio.value || "4301602",
+      fis_id: selFisica.value,
+    });
     if (selModelo.value) params.set("modelo", selModelo.value);
 
-    const resp = await fetch(`api/v1/perspectivas/${encodeURIComponent(perspectivaAtiva)}/presenca?${params.toString()}`);
+    const resp = await fetch(`api/v1/perspectivas/PERSP-MOD-ECOLOGICA/bancada?${params.toString()}`);
+    if (!resp.ok) return;
     const data = await resp.json();
-    const sep = data.separacao_epistemica || {};
-    const obs = sep.observacao || {};
-    const interp = sep.interpretacao || {};
-    const proj = sep.projecao || {};
-    const q = interp.questao || {};
-    const av = interp.avaliacao_presenca_metis || {};
+    renderKpis(data);
+    renderChartDelta(data);
+    renderChartUsoTerra(data);
+    renderTabela(data);
+    renderAuditoria(data);
+  }
 
-    document.getElementById("questaoPerguntaBox").innerHTML = q.pergunta
-      ? `<strong>Questão (${esc(q.id)}):</strong> ${esc(q.pergunta)}`
-      : "Sem questão selecionada.";
+  function renderKpis(data) {
+    const obs = data.observacao || {};
+    const inds = obs.indicadores_dpa || [];
+    const uso = obs.uso_terra_cobertura || {};
+    const u17 = uso.ano_2017 || {};
+    const grid = document.getElementById("kpiGrid");
+    grid.innerHTML = "";
 
-    // Bloco Observação
-    let obsHtml = `<p><strong>Escopo:</strong> ${esc(obs.escopo)} · <strong>Ano:</strong> ${esc(obs.ano_referencia)}</p>`;
-    if (obs.municipio && obs.censo_agropecuario) {
-      const c = obs.censo_agropecuario;
-      obsHtml += `<div class="kv-list">
-        <div class="kv-item"><span>Município</span><strong>${esc(obs.municipio.nome)}</strong></div>
-        <div class="kv-item"><span>Cobertura natural (e)</span><strong>${c.cobertura_vegetal_natural != null ? Number(c.cobertura_vegetal_natural).toFixed(3) : "ausente"}</strong></div>
-        <div class="kv-item"><span>VP (R$)</span><strong>${c.valor_producao_reais != null ? Number(c.valor_producao_reais).toLocaleString("pt-BR") : "ausente"}</strong></div>
-        <div class="kv-item"><span>Área total (ha)</span><strong>${c.area_estabelecimentos_ha != null ? Number(c.area_estabelecimentos_ha).toLocaleString("pt-BR") : "ausente"}</strong></div>
-      </div>`;
-      if (obs.modelo_eps) {
-        obsHtml += `<p style="margin-top:10px;"><strong>Modelo ${esc(obs.modelo_eps.modelo_id)}:</strong> R=${Number(obs.modelo_eps.r_score).toFixed(2)} (E=${Number(obs.modelo_eps.e_score).toFixed(2)}, P=${Number(obs.modelo_eps.p_score).toFixed(2)}, S=${Number(obs.modelo_eps.s_score).toFixed(2)})</p>`;
+    for (const ind of inds) {
+      const v17 = ind.ano_2017 ? ind.ano_2017.valor : null;
+      const dp = ind.delta_pct;
+      const cor = dp == null ? "#64748b" : (dp >= 0 ? "#166534" : "#b91c1c");
+      const proxyTag = ind.eh_proxy ? ` <span class="badge-exp badge-gap">proxy</span>` : "";
+      const box = document.createElement("div");
+      box.className = "kpi-box";
+      box.innerHTML = `
+        <div class="kpi-label">${esc(ind.rotulo)}${proxyTag}</div>
+        <div class="kpi-val">${fmtNum(v17, 2)}</div>
+        <div class="kpi-delta" style="color:${cor};">${dp != null ? (dp >= 0 ? "+" : "") + fmtNum(dp, 1) + "% (2006→2017)" : "sem comparação"}</div>
+        <div class="kpi-unit">${esc(ind.unidade)}</div>
+      `;
+      grid.appendChild(box);
+    }
+
+    const dpCob = uso.delta_cobertura_pp;
+    const corCob = dpCob == null ? "#64748b" : (dpCob >= 0 ? "#166534" : "#b91c1c");
+    const boxCob = document.createElement("div");
+    boxCob.className = "kpi-box";
+    boxCob.innerHTML = `
+      <div class="kpi-label">Cobertura Vegetal Natural (e)</div>
+      <div class="kpi-val">${u17.cobertura_pct != null ? fmtNum(u17.cobertura_pct, 1) + "%" : "—"}</div>
+      <div class="kpi-delta" style="color:${corCob};">${dpCob != null ? (dpCob >= 0 ? "+" : "") + fmtNum(dpCob, 2) + " p.p. (2006→2017)" : "—"}</div>
+      <div class="kpi-unit">Pastagem + mata natural / área total</div>
+    `;
+    grid.appendChild(boxCob);
+  }
+
+  function renderChartDelta(data) {
+    const obs = data.observacao || {};
+    const items = (obs.indicadores_dpa || []).map(i => ({
+      label: i.rotulo.split("(")[0].trim().replace("Produtividade ", "Prod. "),
+      val: i.delta_pct,
+    }));
+    const uso = obs.uso_terra_cobertura || {};
+    items.push({ label: "Cobertura Natural (%)", val: uso.delta_cobertura_pct });
+
+    const maxAbs = Math.max(25, ...items.map(x => x.val != null ? Math.abs(x.val) : 0));
+    const w = 460, rowH = 30, padL = 175, padR = 55, h = items.length * rowH + 24;
+    const midX = padL + (w - padL - padR) / 2;
+    const scale = ((w - padL - padR) / 2) / maxAbs;
+
+    let bars = `<line x1="${midX}" y1="8" x2="${midX}" y2="${h - 10}" stroke="#94a3b8" stroke-dasharray="3,3"/>`;
+    items.forEach((it, idx) => {
+      const y = 14 + idx * rowH;
+      const v = it.val;
+      bars += `<text x="${padL - 8}" y="${y + 14}" text-anchor="end" font-size="11" fill="#1e293b">${esc(it.label)}</text>`;
+      if (v != null) {
+        const bw = Math.max(2, Math.abs(v) * scale);
+        const bx = v >= 0 ? midX : midX - bw;
+        const fill = it.label.includes("Cobertura") ? (v >= 0 ? "#16a34a" : "#dc2626") : (v >= 0 ? "#0284c7" : "#ea580c");
+        const tx = v >= 0 ? bx + bw + 5 : bx - 5;
+        const anch = v >= 0 ? "start" : "end";
+        bars += `<rect x="${bx}" y="${y + 3}" width="${bw}" height="15" rx="3" fill="${fill}"/>`;
+        bars += `<text x="${tx}" y="${y + 14}" text-anchor="${anch}" font-size="11" font-weight="700" fill="${fill}">${v >= 0 ? "+" : ""}${fmtNum(v, 1)}%</text>`;
+      } else {
+        bars += `<text x="${midX + 6}" y="${y + 14}" font-size="10" fill="#94a3b8">indisponível</text>`;
       }
-      if (obs.instrumento_dpa && obs.instrumento_dpa.descritores) {
-        const desc = obs.instrumento_dpa.descritores;
-        const chaves = Object.keys(desc).slice(0, 4).map(k => `${k}: ${desc[k].valor != null ? Number(desc[k].valor).toLocaleString("pt-BR", {maximumFractionDigits: 2}) : desc[k].estado_validade}`).join(" · ");
-        obsHtml += `<p style="margin-top:6px;"><strong>Instrumentos DPA:</strong> ${esc(chaves)}</p>`;
-      }
-      if (obs.evidencias_climaticas) {
-        obsHtml += `<p style="margin-top:6px;"><strong>Clima:</strong> ${obs.evidencias_climaticas.episodios_investigacao_total} episódio(s) · ${obs.evidencias_climaticas.avisos_inmet_vigentes} aviso(s) INMET vigente(s)</p>`;
-      }
+    });
+    document.getElementById("chartDeltaSvg").innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Gráfico de variação percentual 2006 a 2017">${bars}</svg>`;
+  }
+
+  function renderChartUsoTerra(data) {
+    const uso = (data.observacao || {}).uso_terra_cobertura || {};
+    const u06 = uso.ano_2006 || {};
+    const u17 = uso.ano_2017 || {};
+    const rows = [
+      { ano: "2006", past: u06.pastagem_natural_ha || 0, mata: u06.mata_natural_ha || 0, outras: u06.outras_areas_ha || 0, tot: u06.area_estabelecimentos_ha || 0 },
+      { ano: "2017", past: u17.pastagem_natural_ha || 0, mata: u17.mata_natural_ha || 0, outras: u17.outras_areas_ha || 0, tot: u17.area_estabelecimentos_ha || 0 },
+    ];
+    const maxTot = Math.max(1, ...rows.map(r => r.tot));
+    const w = 440, h = 155, padL = 48, barW = 340;
+    let svg = "";
+    rows.forEach((r, idx) => {
+      const y = 18 + idx * 52;
+      const wPast = (r.past / maxTot) * barW;
+      const wMata = (r.mata / maxTot) * barW;
+      const wOut = (r.outras / maxTot) * barW;
+      svg += `<text x="6" y="${y + 17}" font-size="12" font-weight="700" fill="#071e38">${r.ano}</text>`;
+      svg += `<rect x="${padL}" y="${y}" width="${wPast}" height="24" fill="#65a30d"><title>Pastagem natural: ${fmtNum(r.past, 0)} ha</title></rect>`;
+      svg += `<rect x="${padL + wPast}" y="${y}" width="${wMata}" height="24" fill="#15803d"><title>Mata natural: ${fmtNum(r.mata, 0)} ha</title></rect>`;
+      svg += `<rect x="${padL + wPast + wMata}" y="${y}" width="${wOut}" height="24" fill="#cbd5e1"><title>Outras áreas/lavouras: ${fmtNum(r.outras, 0)} ha</title></rect>`;
+      svg += `<text x="${padL}" y="${y + 38}" font-size="10" fill="#475569">Total: ${fmtNum(r.tot, 0)} ha · Natural: ${fmtNum((r.past + r.mata) / (r.tot || 1) * 100, 1)}%</text>`;
+    });
+    svg += `
+      <g transform="translate(${padL}, 132)" font-size="10" fill="#334155">
+        <rect x="0" y="0" width="10" height="10" fill="#65a30d"/><text x="14" y="9">Pastagem natural</text>
+        <rect x="115" y="0" width="10" height="10" fill="#15803d"/><text x="129" y="9">Mata natural</text>
+        <rect x="205" y="0" width="10" height="10" fill="#cbd5e1"/><text x="219" y="9">Outras áreas / lavouras</text>
+      </g>
+    `;
+    document.getElementById("chartUsoTerraSvg").innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Uso da terra 2006 vs 2017">${svg}</svg>`;
+  }
+
+  function renderTabela(data) {
+    const tbody = document.querySelector("#tabelaComparada tbody");
+    const obs = data.observacao || {};
+    const uso = obs.uso_terra_cobertura || {};
+    const u06 = uso.ano_2006 || {};
+    const u17 = uso.ano_2017 || {};
+    let html = "";
+
+    for (const ind of (obs.indicadores_dpa || [])) {
+      const badge = ind.comparavel_2006_2017
+        ? `<span class="badge-exp badge-ok">Comparável</span>`
+        : `<span class="badge-exp badge-gap">Incompleto</span>`;
+      const proxy = ind.eh_proxy ? ` <span class="badge-exp badge-gap">Proxy</span>` : "";
+      html += `
+        <tr>
+          <td><strong>${esc(ind.rotulo)}</strong></td>
+          <td>${fmtNum(ind.ano_2006.valor, 2)}</td>
+          <td>${fmtNum(ind.ano_2017.valor, 2)}</td>
+          <td>${ind.delta_pct != null ? (ind.delta_pct >= 0 ? "+" : "") + fmtNum(ind.delta_pct, 1) + "%" : "—"}</td>
+          <td>${esc(ind.unidade)}<br><small style="color:#64748b;">${esc(ind.fonte)}</small></td>
+          <td>${badge}${proxy}</td>
+        </tr>
+      `;
+    }
+    html += `
+      <tr>
+        <td><strong>Área total dos estabelecimentos</strong></td>
+        <td>${fmtNum(u06.area_estabelecimentos_ha, 0)}</td>
+        <td>${fmtNum(u17.area_estabelecimentos_ha, 0)}</td>
+        <td>${uso.delta_area_pct != null ? (uso.delta_area_pct >= 0 ? "+" : "") + fmtNum(uso.delta_area_pct, 1) + "%" : "—"}</td>
+        <td>hectares (ha)<br><small style="color:#64748b;">IBGE Censo Agropecuário</small></td>
+        <td><span class="badge-exp badge-ok">Comparável</span></td>
+      </tr>
+      <tr>
+        <td><strong>Cobertura vegetal natural (e)</strong></td>
+        <td>${u06.cobertura_pct != null ? fmtNum(u06.cobertura_pct, 2) + "%" : "—"}</td>
+        <td>${u17.cobertura_pct != null ? fmtNum(u17.cobertura_pct, 2) + "%" : "—"}</td>
+        <td>${uso.delta_cobertura_pp != null ? (uso.delta_cobertura_pp >= 0 ? "+" : "") + fmtNum(uso.delta_cobertura_pp, 2) + " p.p." : "—"}</td>
+        <td>% da área dos estabelecimentos<br><small style="color:#64748b;">IBGE Censo Agropecuário</small></td>
+        <td><span class="badge-exp badge-ok">Comparável</span></td>
+      </tr>
+    `;
+    tbody.innerHTML = html;
+
+    const epsBox = document.getElementById("modeloEpsResumo");
+    if (obs.modelo_eps_opcional) {
+      const m = obs.modelo_eps_opcional;
+      epsBox.innerHTML = `<strong>Modelo opcional ${esc(m.modelo_id)}:</strong> 2006 R=${fmtNum(m.ano_2006.r, 2)} (E=${fmtNum(m.ano_2006.e, 2)}, P=${fmtNum(m.ano_2006.p, 2)}, S=${fmtNum(m.ano_2006.s, 2)}) → 2017 R=${fmtNum(m.ano_2017.r, 2)} (E=${fmtNum(m.ano_2017.e, 2)}, P=${fmtNum(m.ano_2017.p, 2)}, S=${fmtNum(m.ano_2017.s, 2)})`;
     } else {
-      obsHtml += `<p>Fontes disponíveis no MÉTIS: ${esc((av.dados_fontes_disponiveis || []).join(", "))}</p>`;
+      epsBox.innerHTML = "";
     }
-    document.getElementById("blocoObservacao").innerHTML = obsHtml;
-
-    // Bloco Interpretação & Lacunas
-    document.getElementById("blocoInterpretacao").innerHTML = `
-      <p><strong>Pertinência:</strong> <span class="badge-exp">${esc(av.pertinencia_conceitual || "—")}</span>
-         <strong>Suficiência:</strong> <span class="badge-exp badge-gap">${esc(av.suficiencia_evidencias || "—")}</span></p>
-      <p><strong>Representado diretamente:</strong> ${esc((av.fenomenos_representados || []).join("; "))}</p>
-      <p><strong>Representação indireta (proxies):</strong> ${esc((av.representacao_indireta || []).join("; "))}</p>
-      <p><strong>Variáveis ausentes (lacunas):</strong> ${esc((av.variaveis_ausentes || []).join("; "))}</p>
-      <p><strong>Hipóteses sem condições hoje:</strong> ${esc((av.hipoteses_sem_condicoes || []).join("; "))}</p>
-    `;
-
-    // Bloco Projeção
-    document.getElementById("blocoProjecao").innerHTML = `
-      <p><strong>Na questão:</strong> ${esc(proj.projecao_possivel_na_questao || "—")}</p>
-      <ul>${(proj.possibilidades_da_perspectiva || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-      <p style="margin-top:8px; color:#64748b;"><em>${esc(proj.estatuto_epistemico || "")}</em></p>
-    `;
   }
 
-  function renderConfronto(relacoes) {
-    const box = document.getElementById("confrontoLista");
-    if (!relacoes.length) {
-      box.innerHTML = "<p style='color:var(--muted);'>Nenhuma relação registrada para este filtro.</p>";
-      return;
-    }
-    box.innerHTML = relacoes.map(r => `
-      <div class="relacao-item ${esc(r.tipo_relacao)}">
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
-          <span class="badge-exp ${r.tipo_relacao === 'tensao' ? 'badge-tensao' : 'badge-ok'}">${esc(r.tipo_relacao)}</span>
-          <strong>${esc(r.origem_nome)} ↔ ${esc(r.destino_nome)}</strong>
+  function renderAuditoria(data) {
+    const leit = data.leitura_analitica_nao_causal || {};
+    const aud = data.auditoria_dados_e_lacunas || {};
+    document.getElementById("listaSinais").innerHTML = (leit.sinais_observados || []).map(s => `<li>${esc(s)}</li>`).join("");
+    document.getElementById("estatutoLeitura").textContent = leit.estatuto || "";
+    const lac = aud.lacunas_identificadas_na_consulta || [];
+    document.getElementById("listaLacunasConsulta").innerHTML = lac.length
+      ? lac.map(l => `<li>${esc(l)}</li>`).join("")
+      : "<li>Todos os indicadores selecionados são comparáveis entre 2006 e 2017.</li>";
+    document.getElementById("listaSemResposta").innerHTML = (aud.questoes_sem_condicoes_de_resposta || []).map(q => `<li>${esc(q)}</li>`).join("");
+  }
+
+  async function carregarComplemento() {
+    try {
+      const resp = await fetch("api/v1/perspectivas");
+      if (!resp.ok) return;
+      const cat = await resp.json();
+      const mod = (cat.perspectivas || []).find(p => p.id === "PERSP-MOD-ECOLOGICA");
+      const box = document.getElementById("conteudoComplementar");
+      let html = "";
+      if (mod) {
+        html += `<p><strong>${esc(mod.nome)} (v${esc(mod.versao)}):</strong> ${esc(mod.identidade_conceitual)}</p>`;
+        html += `<p><strong>Referências:</strong> ${(mod.referencias_bibliograficas || []).map(r => `${esc(r.autor)} (${esc(r.ano)}) — <em>${esc(r.titulo)}</em>`).join(" · ")}</p>`;
+      }
+      html += `<p><strong>Outras perspectivas catalogadas (em preparação funcional):</strong> ${(cat.perspectivas || []).filter(p => p.id !== "PERSP-MOD-ECOLOGICA").map(p => esc(p.nome)).join(", ")}.</p>`;
+      html += (cat.relacoes_perspectivas || []).map(r => `
+        <div class="relacao-item ${esc(r.tipo_relacao)}">
+          <strong>[${esc(r.tipo_relacao)}] ${esc(r.origem_nome)} ↔ ${esc(r.destino_nome)}:</strong> ${esc(r.proposicao)}
         </div>
-        <p style="margin:0 0 4px; font-size:0.86rem; color:#1e293b;">${esc(r.proposicao)}</p>
-        <p style="margin:0; font-size:0.78rem; color:var(--muted);">
-          <strong>Contexto:</strong> ${esc(r.contexto_territorial)} · <strong>Atribuição:</strong> ${esc(r.atribuicao)}
-        </p>
-      </div>
-    `).join("");
+      `).join("");
+      box.innerHTML = html;
+    } catch (_) {}
   }
 
-  selQuestao.onchange = atualizarCruzamento;
-  selMunicipio.onchange = atualizarCruzamento;
-  selAno.onchange = atualizarCruzamento;
-  selModelo.onchange = atualizarCruzamento;
+  selMunicipio.onchange = atualizarBancada;
+  selFisica.onchange = atualizarBancada;
+  selModelo.onchange = atualizarBancada;
 
-  carregarMunicipios();
-  carregarCatalogo("");
+  carregarMunicipios().then(atualizarBancada);
+  carregarComplemento();
 })();
 </script>
 </body>

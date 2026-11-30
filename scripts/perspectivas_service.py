@@ -553,3 +553,194 @@ def confrontar_perspectivas(db_url: str, eixo_id: str | None = None) -> dict:
             "relacoes": relacoes,
         }
     )
+
+
+_FISICA_UNIDADES = {
+    "fis_arroz_t_ha": ("Arroz em casca", "t/ha"),
+    "fis_feijao_preto_t_ha": ("Feijão preto em grão", "t/ha"),
+    "fis_fumo_t_ha": ("Fumo em folha seca", "t/ha"),
+    "fis_leite_l_vaca": ("Leite de vaca", "litros/vaca"),
+    "fis_mandioca_t_ha": ("Mandioca", "t/ha"),
+    "fis_milho_t_ha": ("Milho em grão", "t/ha"),
+    "fis_soja_t_ha": ("Soja em grão", "t/ha"),
+    "fis_trigo_t_ha": ("Trigo em grão", "t/ha"),
+}
+
+
+def _delta_metric(v2006, v2017):
+    if v2006 is None or v2017 is None:
+        return {"delta_abs": None, "delta_pct": None}
+    v06 = float(v2006)
+    v17 = float(v2017)
+    d_abs = v17 - v06
+    d_pct = ((v17 - v06) / abs(v06) * 100.0) if abs(v06) > 1e-12 else None
+    return {"delta_abs": d_abs, "delta_pct": d_pct}
+
+
+def investigar_modernizacao_ecologica(
+    db_url: str,
+    codigo_ibge: str,
+    fis_id: str = "fis_soja_t_ha",
+    modelo: str | None = None,
+) -> dict:
+    """
+    Bancada funcional da perspectiva Modernização Ecológica (2006 vs 2017).
+    Reutiliza dpa_service (núcleo C++26) e observacoes_censitarias sem duplicar cálculos.
+    """
+    if fis_id not in _FISICA_UNIDADES:
+        raise PerspectivaError("FIS_ID_INVALIDO", f"Descritor físico inválido: {fis_id}")
+
+    with psycopg.connect(db_url, row_factory=dict_row) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT codigo_ibge, nome, uf FROM municipios WHERE codigo_ibge = %s;", (codigo_ibge,))
+            muni = cur.fetchone()
+            if not muni:
+                raise PerspectivaError("MUNICIPIO_NAO_ENCONTRADO", f"Município '{codigo_ibge}' não encontrado.")
+
+            cur.execute(
+                """
+                SELECT ano_referencia, area_estabelecimentos_ha, pastagem_natural_ha, mata_natural_ha,
+                       CASE WHEN area_estabelecimentos_ha > 0
+                            THEN (COALESCE(pastagem_natural_ha, 0) + COALESCE(mata_natural_ha, 0)) / area_estabelecimentos_ha
+                            ELSE NULL END AS cobertura_vegetal_natural,
+                       valor_producao_reais, estabelecimentos_total,
+                       estabelecimentos_orientacao_tecnica, estabelecimentos_associados, status_observacao
+                FROM observacoes_censitarias
+                WHERE codigo_ibge = %s AND ano_referencia IN (2006, 2017)
+                ORDER BY ano_referencia;
+                """,
+                (codigo_ibge,),
+            )
+            censo_por_ano = {int(r["ano_referencia"]): r for r in cur.fetchall()}
+
+    dpa_cfg = {"fis_id": fis_id, "base_monetaria": "real_2017"}
+    modelo_eval = modelo or "EPS-EXP-004"
+    dpa_2006 = consultar_descritores_municipios(db_url, ano=2006, modelo=modelo_eval, cfg=dpa_cfg, codigo_ibge=codigo_ibge)
+    dpa_2017 = consultar_descritores_municipios(db_url, ano=2017, modelo=modelo_eval, cfg=dpa_cfg, codigo_ibge=codigo_ibge)
+
+    m06 = (dpa_2006.get("municipios") or [{}])[0]
+    m17 = (dpa_2017.get("municipios") or [{}])[0]
+    desc06 = m06.get("descritores", {})
+    desc17 = m17.get("descritores", {})
+
+    fis_nome, fis_unid = _FISICA_UNIDADES[fis_id]
+    definicoes = [
+        ("trabalho", "Produtividade do trabalho (V*/L)", "R$/pessoa (IPCA 2017)", "IBGE/SIDRA DPA"),
+        ("tecnologica", "Produtividade tecnológica (V*/M)", "R$/trator (IPCA 2017)", "IBGE/SIDRA DPA (proxy)"),
+        ("econ_despesa", "Produtividade econômica — margem (V/G)", "razão V/G (adimensional)", "IBGE/SIDRA DPA"),
+        ("econ_terra", "Produtividade econômica — terra (V*/A)", "R$/ha (IPCA 2017)", "IBGE/SIDRA DPA"),
+        ("fisica", f"Produtividade física — {fis_nome}", fis_unid, "IBGE/SIDRA PAM/PPM/Censo"),
+    ]
+
+    indicadores = []
+    lacunas_identificadas = []
+    for chave, rotulo, unidade, fonte in definicoes:
+        d06 = desc06.get(chave, {})
+        d17 = desc17.get(chave, {})
+        v06 = d06.get("valor_real") if d06.get("estado_validade") == "calculavel" else None
+        v17 = d17.get("valor_real") if d17.get("estado_validade") == "calculavel" else None
+        est06 = d06.get("estado_validade", "ausente")
+        est17 = d17.get("estado_validade", "ausente")
+        comparavel = (est06 == "calculavel" and est17 == "calculavel")
+        if not comparavel:
+            lacunas_identificadas.append(f"{rotulo}: não comparável entre 2006 ({est06}) e 2017 ({est17}).")
+        if d06.get("eh_proxy") or d17.get("eh_proxy"):
+            lacunas_identificadas.append(f"{rotulo}: utiliza variável proxy (não mede diretamente o fenômeno completo).")
+        delta = _delta_metric(v06, v17)
+        indicadores.append(
+            {
+                "chave": chave,
+                "rotulo": rotulo,
+                "unidade": unidade,
+                "fonte": fonte,
+                "eh_proxy": bool(d06.get("eh_proxy") or d17.get("eh_proxy")),
+                "comparavel_2006_2017": comparavel,
+                "ano_2006": {"valor": v06, "estado": est06, "numerador": d06.get("numerador_bruto"), "denominador": d06.get("denominador_bruto")},
+                "ano_2017": {"valor": v17, "estado": est17, "numerador": d17.get("numerador_bruto"), "denominador": d17.get("denominador_bruto")},
+                **delta,
+            }
+        )
+
+    c06 = censo_por_ano.get(2006, {})
+    c17 = censo_por_ano.get(2017, {})
+
+    def _uso(c):
+        area = float(c["area_estabelecimentos_ha"]) if c.get("area_estabelecimentos_ha") is not None else None
+        past = float(c["pastagem_natural_ha"]) if c.get("pastagem_natural_ha") is not None else None
+        mata = float(c["mata_natural_ha"]) if c.get("mata_natural_ha") is not None else None
+        cob = float(c["cobertura_vegetal_natural"]) if c.get("cobertura_vegetal_natural") is not None else None
+        outras = (area - (past or 0.0) - (mata or 0.0)) if area is not None else None
+        if outras is not None and outras < 0:
+            outras = 0.0
+        return {
+            "area_estabelecimentos_ha": area,
+            "pastagem_natural_ha": past,
+            "mata_natural_ha": mata,
+            "outras_areas_ha": outras,
+            "cobertura_vegetal_natural": cob,
+            "cobertura_pct": (cob * 100.0) if cob is not None else None,
+        }
+
+    uso06 = _uso(c06)
+    uso17 = _uso(c17)
+    delta_cob = _delta_metric(uso06["cobertura_pct"], uso17["cobertura_pct"])
+    delta_area = _delta_metric(uso06["area_estabelecimentos_ha"], uso17["area_estabelecimentos_ha"])
+
+    # Leitura analítica exploratória (estritamente não-causal)
+    sinais_observados = []
+    if delta_cob["delta_abs"] is not None:
+        direcao_e = "retração" if delta_cob["delta_abs"] < -0.5 else ("expansão" if delta_cob["delta_abs"] > 0.5 else "estabilidade")
+        sinais_observados.append(
+            f"Cobertura vegetal natural apresentou {direcao_e} de {delta_cob['delta_abs']:+.2f} pontos percentuais (de {uso06['cobertura_pct']:.1f}% para {uso17['cobertura_pct']:.1f}%)."
+        )
+    ind_tec = next((x for x in indicadores if x["chave"] == "tecnologica"), None)
+    ind_vg = next((x for x in indicadores if x["chave"] == "econ_despesa"), None)
+    if ind_tec and ind_tec["delta_pct"] is not None:
+        sinais_observados.append(f"Produtividade tecnológica proxy (V*/M) variou {ind_tec['delta_pct']:+.1f}% em termos reais (IPCA 2017).")
+    if ind_vg and ind_vg["delta_pct"] is not None:
+        sinais_observados.append(f"Razão produção/despesas (V/G) variou {ind_vg['delta_pct']:+.1f}% entre 2006 e 2017.")
+
+    modelo_eps_obs = None
+    if modelo:
+        av06 = m06.get("avaliacao") or {}
+        av17 = m17.get("avaliacao") or {}
+        modelo_eps_obs = {
+            "modelo_id": modelo,
+            "ano_2006": {"r": av06.get("resiliencia"), "e": av06.get("ecologica"), "p": av06.get("produtiva"), "s": av06.get("social")},
+            "ano_2017": {"r": av17.get("resiliencia"), "e": av17.get("ecologica"), "p": av17.get("produtiva"), "s": av17.get("social")},
+        }
+
+    return _json_safe(
+        {
+            "diretriz": "METIS-DIR-PERSP-001",
+            "perspectiva_id": "PERSP-MOD-ECOLOGICA",
+            "municipio": muni,
+            "fis_id": fis_id,
+            "base_monetaria": "real_2017 (deflacionada IPCA 2006->2017)",
+            "observacao": {
+                "indicadores_dpa": indicadores,
+                "uso_terra_cobertura": {
+                    "ano_2006": uso06,
+                    "ano_2017": uso17,
+                    "delta_cobertura_pp": delta_cob["delta_abs"],
+                    "delta_cobertura_pct": delta_cob["delta_pct"],
+                    "delta_area_ha": delta_area["delta_abs"],
+                    "delta_area_pct": delta_area["delta_pct"],
+                },
+                "modelo_eps_opcional": modelo_eps_obs,
+            },
+            "leitura_analitica_nao_causal": {
+                "estatuto": "Observação comparada 2006–2017; NÃO constitui prova de causalidade nem projeção validada.",
+                "sinais_observados": sinais_observados,
+            },
+            "auditoria_dados_e_lacunas": {
+                "lacunas_identificadas_na_consulta": sorted(set(lacunas_identificadas)),
+                "questoes_sem_condicoes_de_resposta": [
+                    "Balanço energético (consumo de combustíveis fósseis, eletricidade e bioenergia).",
+                    "Emissões líquidas de gases de efeito estufa (GEE) e estoque de carbono no solo.",
+                    "Distinção entre intensificação poupadora de terra e efeito rebote (causalidade).",
+                    "Qualidade ecológica/florística das áreas de pastagem e mata natural.",
+                ],
+            },
+        }
+    )

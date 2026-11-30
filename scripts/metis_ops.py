@@ -29,6 +29,7 @@ from dpa_service import (
 from perspectivas_service import (
     PerspectivaError,
     investigar_cruzado,
+    investigar_modernizacao_ecologica,
     listar_perspectivas,
 )
 
@@ -1240,7 +1241,31 @@ OPERATIONS = {
         },
         "handler": lambda db_url, args, ctx: _op_perspective_presence(db_url, args),
     },
+    "ecological_modernization_workbench": {
+        "description": "Bancada funcional da Modernização Ecológica: compara 2006 vs 2017 para produtividades DPA (trabalho, tecnológica, econômica, física) e uso da terra/cobertura vegetal natural em um município, com auditoria de comparabilidade e lacunas.",
+        "read_only": True,
+        "idempotent": True,
+        "required": ["codigo_ibge"],
+        "properties": {
+            "codigo_ibge": {"type": "string", "description": "Código IBGE de 7 dígitos do município do RS (ex.: 4301602)."},
+            "fis_id": {"type": "string", "description": "Descritor físico DPA (padrão fis_soja_t_ha)."},
+            "modelo_id": {"type": "string", "enum": list(MODELOS_VALIDOS), "description": "Modelo EPS opcional (não obrigatório)."},
+        },
+        "handler": lambda db_url, args, ctx: _op_mod_ecologica_bancada(db_url, args),
+    },
 }
+
+
+def _op_mod_ecologica_bancada(db_url: str, args: dict) -> dict:
+    try:
+        return investigar_modernizacao_ecologica(
+            db_url,
+            codigo_ibge=args["codigo_ibge"],
+            fis_id=args.get("fis_id", "fis_soja_t_ha"),
+            modelo=args.get("modelo_id"),
+        )
+    except PerspectivaError as exc:
+        raise DomainError(exc.code, exc.message) from exc
 
 
 def _op_perspective_presence(db_url: str, args: dict) -> dict:

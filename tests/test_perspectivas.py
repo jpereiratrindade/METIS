@@ -20,6 +20,7 @@ from metis_ops import DomainError, catalog, execute_operation  # noqa: E402
 from perspectivas_service import (  # noqa: E402
     confrontar_perspectivas,
     investigar_cruzado,
+    investigar_modernizacao_ecologica,
     listar_perspectivas,
     obter_perspectiva,
 )
@@ -117,6 +118,38 @@ class TestPerspectivasAnaliticas(unittest.TestCase):
 
         with self.assertRaises(DomainError):
             execute_operation(DB_URL, "perspective_presence", {"perspectiva_id": "INEXISTENTE"}, {"client": "test"})
+
+    def test_05_bancada_modernizacao_ecologica_bage_2006_2017(self):
+        res = investigar_modernizacao_ecologica(DB_URL, codigo_ibge="4301602", fis_id="fis_soja_t_ha", modelo=None)
+        self.assertEqual(res["municipio"]["codigo_ibge"], "4301602")
+        obs = res["observacao"]
+        self.assertIsNone(obs["modelo_eps_opcional"])
+        chaves = {i["chave"] for i in obs["indicadores_dpa"]}
+        self.assertEqual(chaves, {"trabalho", "tecnologica", "econ_despesa", "econ_terra", "fisica"})
+        self.assertIsNotNone(obs["uso_terra_cobertura"]["delta_cobertura_pp"])
+        self.assertGreater(len(res["auditoria_dados_e_lacunas"]["questoes_sem_condicoes_de_resposta"]), 0)
+
+        mcp_res = execute_operation(
+            DB_URL,
+            "ecological_modernization_workbench",
+            {"codigo_ibge": "4301602", "fis_id": "fis_soja_t_ha"},
+            {"client": "test"},
+        )
+        self.assertEqual(mcp_res["observacao"]["uso_terra_cobertura"], obs["uso_terra_cobertura"])
+
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), MetisHandler)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            port = srv.server_address[1]
+            with urlopen(
+                f"http://127.0.0.1:{port}/api/v1/perspectivas/PERSP-MOD-ECOLOGICA/bancada?codigo_ibge=4301602&fis_id=fis_soja_t_ha"
+            ) as r:
+                rest_res = json.loads(r.read().decode("utf-8"))
+        finally:
+            srv.shutdown()
+            srv.server_close()
+        self.assertEqual(rest_res["observacao"]["indicadores_dpa"], obs["indicadores_dpa"])
 
 
 if __name__ == "__main__":
