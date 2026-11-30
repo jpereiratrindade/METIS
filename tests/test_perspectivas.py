@@ -151,6 +151,12 @@ class TestPerspectivasAnaliticas(unittest.TestCase):
             srv.server_close()
         self.assertEqual(rest_res["observacao"]["indicadores_dpa"], obs["indicadores_dpa"])
 
+        ref_res = investigar_modernizacao_ecologica(DB_URL, codigo_ibge="4301602", fis_id="fis_soja_t_ha", modelo="EPS-REF-001")
+        mod_obs = ref_res["observacao"]["modelo_eps_opcional"]
+        self.assertIsNotNone(mod_obs)
+        self.assertIsNotNone(mod_obs["ano_2017"]["r"])
+        self.assertGreater(mod_obs["ano_2017"]["r"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

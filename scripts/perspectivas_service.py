@@ -713,7 +713,7 @@ def investigar_modernizacao_ecologica(
                         JOIN execucoes_experimentais e ON e.id = r.execucao_id
                         WHERE r.codigo_ibge = %s AND e.modelo_id = 'EPS-REF-001'
                           AND e.ano_referencia IN (2006, 2017)
-                          AND e.versao_modelo = '0.2.0'
+                          AND e.modelo_versao = '0.2.0'
                         ORDER BY e.ano_referencia, r.criado_em DESC;
                         """,
                         (codigo_ibge,),
